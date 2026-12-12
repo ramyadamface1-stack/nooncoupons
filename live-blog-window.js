@@ -1,6 +1,7 @@
 // Read-only live discovery page. One bounded R2 journal GET; no ledger scan,
 // provider calls, writes, jobs, timers or Cloudflare static-asset rebuild.
 // /blog and historic deep pagination stay static even under Worker Free 1027.
+import verifiedArticles from './blog-market-snapshot.js';
 const JOURNAL='blog/latest-live-v1.json';
 export const LIVE_BLOG_ROUTES=Object.freeze({
  '/blog/latest':null,
@@ -43,7 +44,7 @@ export function liveBlogWindowRows(journal,{market=null,now=Date.now(),limit=15}
 const unavailable=()=>new Response('Live publication journal temporarily unavailable',{
  status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store',
  'retry-after':'60','x-robots-tag':'noindex,nofollow','x-live-blog':'unavailable'}});
-export async function liveBlogResponse(req,env,{now=Date.now()}={}){
+export async function liveBlogResponse(req,env,{now=Date.now(),snapshot=verifiedArticles}={}){
  const u=new URL(req.url),path=u.pathname.replace(/\/+$/,'')||'/';
  if(!Object.prototype.hasOwnProperty.call(LIVE_BLOG_ROUTES,path)||req.method!=='GET')return null;
  if(!env?.CONTENT_FINAL?.get)return unavailable();
@@ -54,18 +55,28 @@ export async function liveBlogResponse(req,env,{now=Date.now()}={}){
   raw=await object.json();
   result=liveBlogWindowRows(raw,{market:LIVE_BLOG_ROUTES[path],now});
  }catch{return unavailable()}
- if(!result.latest.length)return unavailable();
  const market=LIVE_BLOG_ROUTES[path],english=market==='AE';
+ // Only fill a missing country in an otherwise healthy publication journal.
+ // Never revive articles explicitly present in the journal but excluded from it.
+ const fallback=Boolean(market&&!result.latest.length&&snapshot.length&&
+  liveBlogWindowRows(raw,{now,limit:1}).latest.length);
+ if(fallback){
+  const current=new Set(raw.articles.map(a=>a?.slug));
+  result=liveBlogWindowRows({version:1,articles:snapshot.filter(a=>!current.has(a.slug))},{market,now});
+ }
+ if(!result.latest.length)return unavailable();
+ const source=fallback?'verified-r2-build-snapshot':'approved-public-r2-journal';
+ const sourceHeaders={'x-live-blog':'approved-r2-journal-v1','x-live-blog-source':source};
  const title=english?'Latest Noon UAE buying guides':market==='SA'?'أحدث مقالات نون السعودية':'أحدث مقالات كوبونات نون السعودية والإمارات';
  const description=english?'Recently published Noon UAE buyer guides with NOV188, model comparisons and real checkout advice.':
   'أحدث مقالات الشراء وكوبونات نون المنشورة، مع اختيار الدولة المناسبة والتحقق من المبلغ النهائي في متجر نون.';
  const origin='https://noondealsnow.com',canonical=origin+path;
  if(u.searchParams.get('format')==='json')
-  return new Response(JSON.stringify({ok:true,source:'approved-public-r2-journal',market:market||'ALL',
-   updatedAt:iso(raw.updatedAt),observedLastHour:result.observedLastHour,
-   observedWindowLimit:300,articles:result.latest}),{headers:{
+  return new Response(JSON.stringify({ok:true,source,market:market||'ALL',
+   updatedAt:fallback?result.latest[0].publishedAt:iso(raw.updatedAt),observedLastHour:fallback?null:result.observedLastHour,
+   observedWindowLimit:fallback?snapshot.length:300,articles:result.latest}),{headers:{
    'content-type':'application/json; charset=utf-8','cache-control':'public,max-age=0,s-maxage=45',
-   'x-robots-tag':'noindex','x-live-blog':'approved-r2-journal-v1'}});
+   'x-robots-tag':'noindex',...sourceHeaders}});
  const nav=paths.map(p=>'<a'+(p===path?' aria-current="page" class="current"':'')+
     ' href="'+p+'">'+(p==='/blog/latest'?(english?'All newest':'الكل'):
     p.endsWith('saudi')?(english?'Saudi Arabia':'السعودية'):(english?'UAE':'الإمارات'))+'</a>').join('');
@@ -91,16 +102,16 @@ export async function liveBlogResponse(req,env,{now=Date.now()}={}){
   '</head><body><header><div class="w top"><a class="logo" href="/">NOON DEALS NOW</a><a href="/blog">'+
   (english?'Full blog archive':'المدونة الكاملة')+'</a><a href="/golden-keywords">'+(english?'Shopping guides':'أدلة الشراء')+
   '</a></div></header><section class="intro"><div class="w"><div class="eyebrow">'+
-  (english?'LIVE PUBLICATION JOURNAL':'سجل المقالات المنشورة مباشرة')+'</div><h1>'+esc(title)+'</h1>'+
+  (fallback?(english?'VERIFIED ARCHIVE':'من أرشيف المقالات المنشورة'):english?'LIVE PUBLICATION JOURNAL':'سجل المقالات المنشورة مباشرة')+'</div><h1>'+esc(title)+'</h1>'+
   '<p>'+esc(description)+'</p><nav class="market" aria-label="'+(english?'Choose market':'اختر الدولة')+'">'+nav+'</nav>'+
-  '<p class="meta">'+(english?'Observed in the last hour: ':'المرصود خلال آخر ساعة في سجل النشر: ')+
+  '<p class="meta">'+(fallback?(english?'Showing the latest archived guides available at build time. See each publication date below.':'نعرض أحدث المقالات المتاحة في الأرشيف وقت إعداد الصفحة. تاريخ النشر موضّح على كل مقال.'):(english?'Observed in the last hour: ':'المرصود خلال آخر ساعة في سجل النشر: ')+
   '<strong>'+result.observedLastHour+'</strong> · '+
-  (english?'Latest 15 quality-approved publications':'أحدث 15 مقالة اجتازت فحوص الجودة')+
+  (english?'Latest 15 quality-approved publications':'أحدث 15 مقالة اجتازت فحوص الجودة'))+
   '</p></div></section><main class="w"><section class="grid">'+items+'</section>'+
   '<p class="disclaimer">'+(english?'The official Noon checkout determines eligibility. The full historical blog remains available.':
   'الأهلية وقيمة الخصم يحددهما متجر نون عند الدفع. الأرشيف الكامل محفوظ ويمكن تصفحه من المدونة.')+
   '</p></main></body></html>';
  return new Response(html,{headers:{'content-type':'text/html; charset=utf-8',
   'cache-control':'public,max-age=0,s-maxage=45','x-robots-tag':'index,follow',
-  'x-live-blog':'approved-r2-journal-v1'}});
+  ...sourceHeaders}});
 }
