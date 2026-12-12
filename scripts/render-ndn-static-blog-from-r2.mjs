@@ -45,8 +45,12 @@ const marketSnapshot=buildMarketSnapshot(snap,Date.now(),snippets);
 await writeFile(new URL('../blog-market-snapshot.js',import.meta.url),
  'export default '+JSON.stringify(marketSnapshot)+';\n','utf8');
 console.log('NDN_VERIFIED_MARKET_SNAPSHOT_ROWS='+marketSnapshot.length);
+// This first pass requires a ready HTML asset for every linked card.
+ // Preserve the complete manifest on disk for the paginated archive pass.
+const previewObjects=Object.fromEntries(Object.entries(snap.objects).map(([key,data])=>
+ [key,Array.isArray(data?.articles)?{...data,articles:data.articles.filter(row=>cached.has(row.slug))}:data]));
 const r2={
- async get(key){const data=snap.objects[key];return data==null?null:{etag:'readonly-build-snapshot',json:async()=>data};},
+ async get(key){const data=previewObjects[key];return data==null?null:{etag:'readonly-build-snapshot',json:async()=>data};},
  async head(key){const metadata=snap.heads?.[key];return metadata?{customMetadata:metadata}:null}
 };
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
