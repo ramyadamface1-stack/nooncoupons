@@ -157,3 +157,19 @@ test('newer dynamic articles do not displace static first-page cards or disappea
  assert.equal(entries[0].slug,'dynamic');
  assert.throws(()=>prioritizeRenderedCards(entries,cached,4),/NOT_ENOUGH_RENDERED/);
 });
+
+test('single-card country journals have exact counts, local time, archive and shopping links',async()=>{
+ for(const [country,count,zone] of [['saudi','عدد المقالات المعروضة: 1','بتوقيت الرياض'],['uae','Guides shown: 1','Dubai time']]){
+  const res=await liveBlogResponse(new Request('https://noondealsnow.com/blog/latest/'+country),storage(journal),{now:NOW});
+  const html=await res.text();
+  assert.ok(html.includes(count)&&html.includes(zone));
+  assert.ok(html.includes('href="/blog/'+country+'"'));
+  assert.ok(html.includes('href="/'+country+'/golden-keywords"'));
+  assert.ok(html.includes('"numberOfItems":1'));
+ }
+});
+test('unscored or malformed rows cannot enter the quality-approved journal',()=>{
+ for(const patch of [{quality:undefined},{quality:'invalid'},{wordCount:'NaN'},{wordCount:undefined}]){
+  assert.equal(liveBlogWindowRows({version:1,articles:[{...rows[0],...patch}]},{now:NOW}).latest.length,0);
+ }
+});
