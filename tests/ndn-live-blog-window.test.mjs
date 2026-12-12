@@ -147,3 +147,13 @@ test('a missing country uses verified build rows without counting them as live',
   assert.equal(blocked.status,503);
  }
 });
+
+test('newer dynamic articles do not displace static first-page cards or disappear from pagination',async()=>{
+ const {prioritizeRenderedCards}=await import('../scripts/market-snapshot.mjs');
+ const entries=['dynamic','one','two','three','older'].map(slug=>({slug}));
+ const cached=new Set(['one','two','three']);
+ const result=prioritizeRenderedCards(entries,cached,2);
+ assert.deepEqual(result.map(a=>a.slug),['one','two','dynamic','three','older']);
+ assert.equal(entries[0].slug,'dynamic');
+ assert.throws(()=>prioritizeRenderedCards(entries,cached,4),/NOT_ENOUGH_RENDERED/);
+});

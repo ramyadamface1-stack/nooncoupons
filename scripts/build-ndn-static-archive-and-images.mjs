@@ -1,6 +1,7 @@
 // Cloudflare Static Assets: full public article directory and per-article SVGs.
 // Source: verified, published, READ-ONLY destination R2 ledger + compact legacy.
 // This is only public display build, never AI generation / scheduling / R2 writes.
+import {prioritizeRenderedCards} from './market-snapshot.mjs';
 import app from '../auto-platform.js';
 import {blogPremiumHero,blogCardCategory} from '../blog-premium-ui.js';
 import {couponSvg} from '../svg-engine.js';
@@ -73,7 +74,9 @@ const allSeries=[
 let pageFiles=0;
 const routing=(base,n)=>n===1?base:base+'/page/'+n;
 const pathMap={};
-for(const [base,items] of allSeries){
+const rendered=new Set(snap.cachedArticleSlugs);
+for(const [base,series] of allSeries){
+  const items=prioritizeRenderedCards(series,rendered,PER_PAGE);
   const isUaePage=base==='/blog/uae';
   const pages=Math.ceil(items.length/PER_PAGE);
   if(pages<1)throw Error('NDN_EMPTY_MARKET_'+base);

@@ -22,3 +22,15 @@ export function buildMarketSnapshot(snap,now=Date.now(),snippets=new Map()){
   return liveBlogWindowRows({version:1,articles:batch},{market,now}).latest.map(a=>rows.get(a.slug));
  });
 }
+
+// Reserve only the first page for static articles, leaving all remaining
+// entries in chronological order. The input is deduplicated by slug.
+export function prioritizeRenderedCards(series,rendered,limit){
+ const first=[],rest=[];
+ for(const item of series){
+  if(first.length<limit&&rendered.has(item.slug))first.push(item);
+  else rest.push(item);
+ }
+ if(first.length<limit)throw Error('NOT_ENOUGH_RENDERED_BLOG_CARDS');
+ return first.concat(rest);
+}
