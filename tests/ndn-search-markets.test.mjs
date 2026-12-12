@@ -65,3 +65,27 @@ test('directories keep both markets available before browser filtering',async()=
   }
  }
 });
+
+test('each market guide and all its coupon details keep their country and currency',async()=>{
+ for(const [market,slug] of [['SA','saudi'],['AE','uae']]){
+  const get=async path=>(await base.fetch(new Request('https://noondealsnow.com'+path),{},{})).text();
+  const html=await get('/guide/'+slug+'-noon-saving-guide');
+  assert.deepEqual([...html.matchAll(/data-copy="(NOV\d+)"/g)].map(x=>x[1]),markets[market]);
+  for(const code of markets[market]){
+   const path='/coupon/'+code.toLowerCase();
+   const detail=await get(path);
+   assert.ok(!detail.includes('href="'+path+'" style="color:#1558c0'));
+   assert.ok(detail.includes('href="/shopping-world#compare-'+market.toLowerCase()+'"'));
+   assert.ok(detail.includes('href="/guide/coupon-not-working"'));
+  }
+ }
+});
+test('coupon help makes FAQ answers visible and links to the comparison tool',async()=>{
+ for(const path of ['/guide/how-to-use-noon-coupon','/guide/coupon-not-working','/faq']){
+  const res=await router.fetch(new Request('https://noondealsnow.com'+path),{},{});
+  const html=await res.text();
+  assert.ok(html.includes('href="/shopping-world#compare"'));
+  assert.ok(html.includes('<details><summary>'));
+  assert.doesNotMatch(html,/البنية جاهزة لمصر/);
+ }
+});
