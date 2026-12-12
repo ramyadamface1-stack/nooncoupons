@@ -4,7 +4,7 @@
 import app from '../index.js';
 import {APPROVED_COUPON_CODES} from '../approved-coupons.js';
 import {mkdir,writeFile,readFile,readdir} from 'node:fs/promises';
-import {resolve,dirname} from 'node:path';
+import {resolve,dirname,sep} from 'node:path';
 
 const ORIGIN='https://noondealsnow.com';
 const OUT=resolve(process.cwd(),'.ndn-static-assets');
@@ -38,7 +38,7 @@ for(const path of pages){
   }
   const file=path==='/'?'index.html':path.slice(1)+'.html';
   const dest=resolve(OUT,file);
-  if(!dest.startsWith(OUT+'/'))throw Error('NDN_STATIC_PATH_ESCAPE');
+  if(!dest.startsWith(OUT+sep))throw Error('NDN_STATIC_PATH_ESCAPE');
   await mkdir(dirname(dest),{recursive:true});
   await writeFile(dest,html,'utf8');
   if(await readFile(dest,'utf8')!==html)throw Error('NDN_STATIC_WRITE_MISMATCH_'+path);

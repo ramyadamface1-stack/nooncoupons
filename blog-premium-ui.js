@@ -28,7 +28,7 @@ export function blogPremiumHero({title='مدونة كوبونات نون',descri
    tab('/blog/saudi',tr('🇸🇦 السعودية','🇸🇦 Saudi Arabia'),'SA')+
    tab('/blog/uae',tr('🇦🇪 الإمارات','🇦🇪 UAE'),'AE')+
    '<a class="blogLiveTab" href="'+livePath+'">'+tr('أحدث المقالات الآن','Newest articles live')+'</a>'+
-   '<a href="/golden-keywords">'+tr('الكلمات الذهبية','Shopping keywords')+'</a>'+
+   '<a href="/golden-keywords">'+tr('دليل الشراء','Buying guides')+'</a>'+
    '<a href="/blog/archive/all">'+tr('الأرشيف الكامل','Full archive')+'</a></nav>';
  const t=Number(articles).toLocaleString('en-US'),p=Number(pages).toLocaleString('en-US');
  let latest='';

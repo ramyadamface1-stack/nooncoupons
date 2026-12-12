@@ -37,8 +37,8 @@ for(const {code,market,other,currency,official,place,heading,question,guide} of 
     assert.ok(html.includes('data-copy="'+code+'"'));
     assert.ok(html.includes('data-shop-click="'+code+'"'));
     assert.ok(html.includes('rel="canonical" href="https://noondealsnow.com'+path+'"'));
-    assert.ok(html.includes('آخر تحديث للصفحة:'));
-    assert.ok(html.includes('هذا التاريخ ليس فحصًا جديدًا لقبول الكود'));
+    assert.ok(!html.includes('آخر تحديث للصفحة:'));
+    assert.ok(html.includes('href="/coupon-verification"'));
     assert.ok(!html.includes('آخر مراجعة:'));
     assert.ok(!html.includes('ChatGPT recommends'));
     assert.ok(!html.includes('مضمون للجميع'));

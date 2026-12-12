@@ -43,9 +43,24 @@ test('public market cards identify correct country on the actual copy button',as
     const res=await app.fetch(new Request('https://noondealsnow.com'+path),{});
     assert.equal(res.status,200);
     const html=await res.text();
-    const matches=[...html.matchAll(/<button class="copy" data-copy="(NOV\d+)" data-market="(SA|AE)" data-placement="(featured_coupon|coupon_card)">/g)];
+    const matches=[...html.matchAll(/<button class="copy" aria-label="[^"]+" data-copy="(NOV\d+)" data-market="(SA|AE)" data-placement="(featured_coupon|coupon_card)">/g)];
     assert.equal(matches.length,5);
     assert.deepEqual(matches.map(m=>m[1]),HOMEPAGE_COUPONS_BY_MARKET[market]);
     assert.ok(matches.every(m=>m[2]===market));
   }
+});
+
+test('quick copy controls and category suggestions follow the approved country lists',async()=>{
+  const home=await (await app.fetch(new Request('https://noondealsnow.com/'),{})).text();
+  assert.ok(home.includes('id="copy-status"')&&home.includes('href="#content"'));
+  assert.doesNotMatch(home,/تحديث الأكواد:|مخفية لحين التفعيل|زودتنا بها|نفس الأكواد الحالية|الأكواد العشرة/);
+  const category=home.match(/href="(\/saudi\/category\/[^"]+)"/)[1].replace('/saudi/','/');
+  const res=await app.fetch(new Request('https://noondealsnow.com'+category),{});
+  assert.equal(res.status,200);
+  for(const html of [home,await res.text()]){
+    const pairs=[...html.matchAll(/data-copy="(NOV\d+)" data-market="(SA|AE)"/g)];
+    assert.ok(pairs.length>=3);
+    for(const [,code,market] of pairs)assert.ok(HOMEPAGE_COUPONS_BY_MARKET[market].includes(code));
+  }
+  assert.equal((home.match(/data-placement="home_quick"/g)||[]).length,2);
 });

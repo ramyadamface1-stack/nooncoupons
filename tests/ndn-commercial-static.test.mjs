@@ -69,7 +69,7 @@ test('homepage sells with correct Saudi coupon, non-duplicated analytics, and wo
    const navigationLabel=p==='/blog/uae'? 'aria-label="Main navigation"':'aria-label="روابط الموقع الرئيسية"';
    assert.ok(html.includes(navigationLabel),p);
    if(p==='/blog/uae')assert.ok(html.includes('<html lang="en-AE" dir="ltr">'),p);
-   assert.equal((html.match(/aria-label="Quick shopping navigation"/g)||[]).length,0,'duplicate_header_'+p);
+   assert.equal((html.match(/aria-label="روابط التسوق السريعة"/g)||[]).length,0,'duplicate_header_'+p);
    assert.ok(html.includes('href="/golden-keywords"'),p);
    assert.ok(html.includes('id="ndn-static-ga4"')||html.includes('id="rescue-site-analytics"'),p);
  }
@@ -81,7 +81,7 @@ test('golden keyword hub is public, static, country-safe and routes every intent
  assert.ok(index.includes('<meta name="ndn-public-golden-keywords"'));
  assert.ok(index.includes('<meta name="robots" content="index,follow,max-image-preview:large">'));
  assert.ok(index.includes('<link rel="canonical" href="https://noondealsnow.com/golden-keywords">'));
- assert.ok(index.includes('الكلمات المفتاحية الذهبية'));
+ assert.ok(index.includes('أدلة اختيار المنتجات'));
  assert.ok(index.includes('NOV170')&&index.includes('NOV188'));
  assert.ok(index.includes('دون')||index.includes('ليست ترتيبًا'));
  for(const market of ['saudi','uae']){
@@ -98,12 +98,13 @@ test('golden keyword hub is public, static, country-safe and routes every intent
   assert.ok(country.includes('/'+market+'/buying-guide/'+guide));
   assert.ok(existsSync(base+'/'+market+'/buying-guide/'+guide+'.html'));
   assert.ok(existsSync(base+'/'+market+'/buying-guide/'+(market==='saudi'?'samsung-s26-ultra':'mini-led-tv')+'.html'));
-  assert.ok(country.includes('لا تتوفر')||country.includes('have not yet been measured'));
+  assert.ok(country.includes(market==='saudi'?'بالريال السعودي':'in AED'));
+  assert.doesNotMatch(country,/Search Console|Editorial candidate|فرصة تحريرية|keyword roadmap/);
   assert.ok(index.includes('href="'+path+'"'));
  }
  const home=readFileSync(base+'/index.html','utf8');
  assert.ok(home.includes('href="/golden-keywords"'));
- assert.ok(home.includes('صفحة الكلمات المفتاحية الذهبية'));
+ assert.ok(home.includes('أدلة اختيار المنتجات'));
  for(const p of ['/blog','/blog/saudi','/blog/uae'])assert.ok(page(p).includes('href="/golden-keywords"'),p);
 });
 
@@ -131,7 +132,7 @@ test('golden keyword page has actual observed query evidence and no cloned brand
  assert.ok(index.includes('Noon UAE Mini LED TV'));
  assert.ok(!index.includes('كود نون السعودية Huawei NOV170'));
  assert.ok(!index.includes('/saudi/brand/honor'));
- assert.ok(index.includes('غير متاح')||index.includes('لا تتوفر'));
+ assert.ok(index.includes('/guide/coupon-not-working'));
 });
 test('each newly discovered keyword has a non-template, detailed and crawlable article with its own artwork',()=>{
  for(const [market,slug,coupon] of [['saudi','samsung-s26-ultra','NOV170'],['uae','mini-led-tv','NOV188']]){

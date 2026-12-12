@@ -17,7 +17,7 @@ const nav='<nav class="ndn-restored-legacy-nav" style="display:flex;gap:13px;fle
   '<a href="/">الرئيسية</a><a href="/saudi/noon-coupon-code">كوبونات السعودية NOV170</a>'+
   '<a href="/uae/noon-coupon-code">كوبونات الإمارات NOV188</a>'+
   '<a href="/saudi/categories">أقسام السعودية</a><a href="/uae/categories">أقسام الإمارات</a><a href="/blog">المدونة</a>'+
-  '<a href="/golden-keywords">الكلمات الذهبية</a><a href="/editorial-policy">السياسة التحريرية</a></nav>';
+  '<a href="/golden-keywords">دليل الشراء</a><a href="/editorial-policy">السياسة التحريرية</a></nav>';
 const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stable=async(path,html,opts={})=>{
   if(!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+){0,2}$/.test(path))throw Error('NDN_LEGACY_UNSAFE_URL_'+path);
