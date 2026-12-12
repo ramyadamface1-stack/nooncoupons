@@ -140,7 +140,7 @@ function home(){
   ${['SA','AE'].map(market=>{
     const code=PRIMARY_COUPON_BY_MARKET[market];
     const label=market==='SA'?'السعودية':'الإمارات';
-    return `<h2 style="font-size:20px;margin:16px 0 8px">نون ${label}</h2>
+    return `<h2 style="font-size:20px;margin:16px 0 8px">نون ${label} <small>· ابدأ بالكود ${code}</small></h2>
     <div class="codeRow"><a class="code" dir="ltr" style="background:#fff;color:#111827" href="/coupon/${code.toLowerCase()}">${code}</a><button class="copy" data-copy="${code}" data-market="${market}" data-placement="home_quick" aria-label="نسخ الكود ${code} لنون ${label}">نسخ الكود</button></div>`;
   }).join('')}
   <p class="small">انسخ كود بلدك وألصقه في سلة نون. راجع الإجمالي بعد الخصم والشحن قبل الدفع.</p></aside></div></section>
