@@ -61,3 +61,22 @@ test('public health separates scheduler configured from verified publication pro
  assert.match(code,/LIVE_PUBLICATION_RECENT/);
  assert.match(code,/last-live-verification\.json/);
 });
+
+test('new buyer questions are unique, localized and keep existing market coupons',async()=>{
+ const {buyerQuestions}=await import('../cloudflare-ai-direct/buyer-questions.mjs');
+ const ids=new Set([...twelfthEditorialTopicWave,...eleventhEditorialTopicWave].map(t=>t.slug));
+ for(const market of ['SA','AE']){
+  const briefs=buyerQuestions.filter(t=>t.country===market);
+  assert.ok(briefs.length>=10);
+  assert.equal(new Set(briefs.map(t=>t.queryModifier)).size,briefs.length);
+  for(const t of briefs){
+   assert.ok(!ids.has(t.slug));ids.add(t.slug);
+   assert.match(t.slug,/^[a-z0-9-]{16,120}$/);
+   assert.equal(t.coupon,market==='SA'?'NOV170':'NOV188');
+   assert.ok(t.topic.length>=28&&t.topic.length<=72,t.topic);
+   assert.ok(t.topic.includes(t.coupon));
+   assert.equal(t.sections.length,5);
+   assert.ok(t.queryModifier.length>=14);
+  }
+ }
+});
