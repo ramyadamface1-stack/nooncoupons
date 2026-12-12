@@ -1,3 +1,4 @@
+import {directoryFilter} from './directory-filter.js';
 import {APPROVED_COUPON_CODES, HOMEPAGE_COUPONS_BY_MARKET, PRIMARY_COUPON_BY_MARKET} from './approved-coupons.js';
 
 const SITE = {
@@ -168,11 +169,12 @@ function couponsPage(){
   const saCodes=marketCodes('SA'),aeCodes=marketCodes('AE');
   const sa=saCodes.map(c=>couponCard(c,'SA')).join('');
   const ae=aeCodes.map(c=>couponCard(c,'AE')).join('');
-  return layout('كل كوبونات نون السعودية والإمارات | أكواد حسب السوق',`اعرض ${saCodes.length} أكواد للسعودية و${aeCodes.length} أكواد للإمارات في مكان واحد، مع نسخ سريع وتنظيم واضح حسب السوق.`,`${pageHero('كل كوبونات نون','اختر السوق الصحيح، ثم انسخ أحد أكواده المعتمدة.',breadcrumbs(['كل الأكواد']))}<section class="section"><div class="shell"><div class="head"><div><h2>🇸🇦 السعودية</h2><p>${saCodes.length} أكواد حالية · ابدأ بـ ${PRIMARY_COUPON_BY_MARKET.SA}</p></div><a href="/saudi">صفحة السعودية ←</a></div><div class="grid">${sa}</div></div></section><section class="section alt"><div class="shell"><div class="head"><div><h2>🇦🇪 الإمارات</h2><p>${aeCodes.length} أكواد حالية · ابدأ بـ ${PRIMARY_COUPON_BY_MARKET.AE}</p></div><a href="/uae">صفحة الإمارات ←</a></div><div class="grid">${ae}</div></div></section>`,'/coupons');
+  return layout('كل كوبونات نون السعودية والإمارات | أكواد حسب السوق',`اعرض ${saCodes.length} أكواد للسعودية و${aeCodes.length} أكواد للإمارات في مكان واحد، مع نسخ سريع وتنظيم واضح حسب السوق.`,`${pageHero('كل كوبونات نون','اختر السوق الصحيح، ثم انسخ أحد أكواده المعتمدة.',breadcrumbs(['كل الأكواد']))}<div class="shell">${directoryFilter('coupons')}</div><section class="section" data-dir-group="saudi"><div class="shell"><div class="head"><div><h2>🇸🇦 السعودية</h2><p data-dir-caption>${saCodes.length} أكواد حالية · ابدأ بـ ${PRIMARY_COUPON_BY_MARKET.SA}</p></div><a href="/saudi">صفحة السعودية ←</a></div><div class="grid">${sa}</div></div></section><section class="section alt" data-dir-group="uae"><div class="shell"><div class="head"><div><h2>🇦🇪 الإمارات</h2><p data-dir-caption>${aeCodes.length} أكواد حالية · ابدأ بـ ${PRIMARY_COUPON_BY_MARKET.AE}</p></div><a href="/uae">صفحة الإمارات ←</a></div><div class="grid">${ae}</div></div></section>`,'/coupons');
 }
 
 function categoriesPage(){
-  return layout('تصنيفات نون | اختر السعودية أو الإمارات','دليل تنقل إلى أقسام نون في السعودية والإمارات بدون خلط السوقين.',`${pageHero('تصنيفات التسوق','اختر القسم ثم السوق الصحيح قبل متابعة الكوبون أو الدليل.',breadcrumbs(['التصنيفات']))}<section class="section"><div class="shell"><div class="grid4">${CATEGORIES.map(c=>`<div class="cat"><b>${c[1]}</b><p>${c[2]}</p><p><a href="/saudi/category/${c[0]}">🇸🇦 السعودية</a> · <a href="/uae/category/${c[0]}">🇦🇪 الإمارات</a></p></div>`).join('')}</div></div></section>`,'/categories',[],'noindex,follow');
+  const synonyms={mobiles:'الجوالات الهواتف تلفونات موبايل phones',laptops:'الكمبيوتر الحاسوب لاب توب',tv:'الشاشات تلفزيون',beauty:'مكياج',audio:'سماعات headphones'};
+  return layout('تصنيفات نون | اختر السعودية أو الإمارات','دليل تنقل إلى أقسام نون في السعودية والإمارات بدون خلط السوقين.',`${pageHero('تصنيفات التسوق','اختر القسم ثم السوق الصحيح قبل متابعة الكوبون أو الدليل.',breadcrumbs(['التصنيفات']))}<section class="section"><div class="shell">${directoryFilter('categories')}<div class="grid4">${CATEGORIES.map(c=>`<div class="cat" data-dir-item="${esc(c.join(' ')+' '+(synonyms[c[0]]||''))}"><b>${c[1]}</b><p>${c[2]}</p><p class="dirMarkets"><a href="/saudi/category/${c[0]}" aria-label="${esc(c[1])} السعودية">🇸🇦 السعودية</a><a href="/uae/category/${c[0]}" aria-label="${esc(c[1])} الإمارات">🇦🇪 الإمارات</a></p></div>`).join('')}</div></div></section>`,'/categories',[],'noindex,follow');
 }
 function categoryPage(slug){
   const c=CATEGORIES.find(x=>x[0]===slug);if(!c)return null;
