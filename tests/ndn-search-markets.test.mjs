@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import router from '../router.js';
+import router from '../site.js';
 import base from '../index.js';
 import {HOMEPAGE_COUPONS_BY_MARKET as markets} from '../approved-coupons.js';
 
