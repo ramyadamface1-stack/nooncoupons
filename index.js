@@ -118,9 +118,9 @@ html{scroll-padding-top:90px}.heroPanel:after{pointer-events:none}
 function breadcrumbs(items){return `<div class="crumbs"><a href="/">الرئيسية</a> ${items.map(x=>` / ${x}`).join('')}</div>`}
 function pageHero(title,sub,crumb=''){return `<section class="pageHero"><div class="shell">${crumb}<span class="eyebrow">نون · دليل شراء وتوفير</span><h1>${esc(title)}</h1><p class="small">${esc(sub)}</p></div></section>`}
 
-function couponCard(code,market='SA',featured=false){
+function couponCard(code,market='SA',featured=false,detail=false){
   const m=MARKETS[market];
-  return `<article class="coupon"><div class="couponTop"><span class="badge">${m.flag} نون ${m.label}</span><span class="verified">● متاح للتجربة</span></div><h3>${featured?'ابدأ بهذا الكود':'كود نون'} <span style="direction:ltr;display:inline-block">${code}</span></h3><p>انسخ الكود وجرّبه في سلة نون ${m.label}. الأهلية وقيمة الخصم النهائية تظهر داخل السلة حسب الحساب والمنتجات وشروط العرض.</p><div class="codeRow"><div class="code">${code}</div><button class="copy" aria-label="نسخ الكود ${code} لنون ${m.label}" data-copy="${code}" data-market="${market}" data-placement="${featured?'featured_coupon':'coupon_card'}">نسخ الكود</button></div><div class="small" style="margin-top:12px"><a href="${m.noon}" target="_blank" rel="sponsored noopener noreferrer" data-shop-click="${code}" data-market="${market}" data-placement="${featured?'featured_coupon':'coupon_card'}" aria-label="افتح متجر نون ${m.label} لتجربة كود ${code}" style="display:inline-block;background:#facc15;color:#111827;text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:800">افتح نون ${m.label} وجرّب ${code} ←</a></div><div class="small" style="margin-top:10px"><a href="/coupon/${code.toLowerCase()}" style="color:#1558c0;text-decoration:underline;font-weight:700">تفاصيل وشروط كود ${code} ←</a></div><div class="small" style="margin-top:10px"><a href="/coupon-verification">كيف نراجع الأكواد؟</a></div></article>`;
+  return `<article class="coupon"><div class="couponTop"><span class="badge">${m.flag} نون ${m.label}</span><span class="verified">● متاح للتجربة</span></div><h3>${featured?'ابدأ بهذا الكود':'كود نون'} <span style="direction:ltr;display:inline-block">${code}</span></h3><p>انسخ الكود وجرّبه في سلة نون ${m.label}. الأهلية وقيمة الخصم النهائية تظهر داخل السلة حسب الحساب والمنتجات وشروط العرض.</p><div class="codeRow"><div class="code">${code}</div><button class="copy" aria-label="نسخ الكود ${code} لنون ${m.label}" data-copy="${code}" data-market="${market}" data-placement="${featured?'featured_coupon':'coupon_card'}">نسخ الكود</button></div><div class="small" style="margin-top:12px"><a href="${m.noon}" target="_blank" rel="sponsored noopener noreferrer" data-shop-click="${code}" data-market="${market}" data-placement="${featured?'featured_coupon':'coupon_card'}" aria-label="افتح متجر نون ${m.label} لتجربة كود ${code}" style="display:inline-block;background:#facc15;color:#111827;text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:800">افتح نون ${m.label} وجرّب ${code} ←</a></div><div class="small" style="margin-top:10px">${detail?'<a href="/guide/how-to-use-noon-coupon">طريقة استخدام الكود</a> · <a href="/guide/coupon-not-working">الكود مش شغّال؟</a>':`<a href="/coupon/${code.toLowerCase()}" style="color:#1558c0;text-decoration:underline;font-weight:700">تفاصيل وشروط كود ${code} ←</a>`}</div><div class="small" style="margin-top:10px"><a href="/coupon-verification">كيف نراجع الأكواد؟</a></div></article>`;
 }
 function marketCodes(market){return HOMEPAGE_COUPONS_BY_MARKET[market]||[]}
 function allCards(market){return marketCodes(market).map((c,i)=>couponCard(c,market,i===0)).join('')}
@@ -206,8 +206,26 @@ function guidePage(slug){
       {'@type':'Question',name:'ماذا أفعل بعد رفض الكود؟',acceptedAnswer:{'@type':'Answer',text:'ابدأ بسلة صغيرة، تحقق من السوق والكود، ثم غيّر عاملًا واحدًا في كل مرة لمعرفة ما يرتبط بالرفض.'}}
     ]});
   }
-  const generic=special+base;
-  return layout(`${title} | كوبونات نون`,desc,`${pageHero(title,desc,breadcrumbs([`<a href="/blog">الأدلة</a>`,title]))}<section class="section"><div class="shell"><article class="content">${generic}<div class="hr"></div><h2>أكواد يمكنك تجربتها الآن</h2><div class="grid">${CODES.slice(0,4).map((c,i)=>couponCard(c,codeMarket(c))).join('')}</div></article></div></section>`,`/guide/${s}`,extra);
+  const market=s==='saudi-noon-saving-guide'?'SA':s==='uae-noon-saving-guide'?'AE':null;
+  const codes=market?marketCodes(market):CODES.slice(0,4);
+  const faq=extra.find(node=>node['@type']==='FAQPage');
+  const questions=faq?`<h2>أسئلة شائعة</h2>${faq.mainEntity.map(q=>`<details><summary>${esc(q.name)}</summary><p>${esc(q.acceptedAnswer.text)}</p></details>`).join('')}`:'';
+  const marketGuide=market?`<h2>راجع تفاصيل طلبك في ${MARKETS[market].label}</h2>
+   <ol><li>اختر عنوان التوصيل في ${MARKETS[market].label} وتأكد أن العملة هي ${market==='SA'?'الريال السعودي':'الدرهم الإماراتي'}.</li>
+   <li>سجّل إجمالي الطلب شامل الشحن قبل إدخال الكود. احتفظ بنفس البائع والمنتجات والكمية.</li>
+   <li>ابدأ بكود ${PRIMARY_COUPON_BY_MARKET[market]} ثم راجع الرسالة والإجمالي. لا تفترض أن قبول الكود يعني أن المبلغ المدفوع أقل.</li>
+   <li>لو تراجع الخصم بعد تغيير وسيلة الدفع، قارن المبلغ النهائي في الحالتين قبل تأكيد الطلب.</li></ol>
+   <p><a href="${market==='SA'?'/saudi-arabia/noon-coupon-code':'/uae/noon-coupon-code'}">دليل كود نون ${MARKETS[market].label}</a> · <a href="/coupon-verification">منهجية التحقق</a></p>`:'';
+  const related=`<h2>أدوات ومساعدة</h2><p><a class="btn" href="/shopping-world#compare${market?'-'+market.toLowerCase():''}">احسب الفرق في إجمالي السلة</a></p>
+  <p>${s!=='how-to-use-noon-coupon'?'<a href="/guide/how-to-use-noon-coupon">طريقة استخدام الكود</a> · ':''}${s!=='coupon-not-working'?'<a href="/guide/coupon-not-working">حل مشاكل الكود</a> · ':''}<a href="/coupons">كل الأكواد حسب البلد</a></p>`;
+  const advice={
+    'first-order-guide':'راجع هل العرض للطلب الأول أم لأول طلب في فئة معينة. لو مش واضح، اقرأ الشروط داخل نون قبل الاعتماد عليه. قارن أولًا بالسعر المتاح من غير الكود.',
+    'payment-methods-and-coupons':'اختر وسيلة الدفع قبل تسجيل الإجمالي. لو استبدل المتجر خصم البطاقة بالكوبون، قارن إجمالي كل خيار مع ثبات المنتجات وعنوان التوصيل.',
+    'coupon-vs-offer':'مثال توضيحي بنفس العملة. عرض مباشر بسعر ١٩٠ مع شحن ١٥ يكلفك ٢٠٥. لو أصبح سعر المنتجات مع الكود ١٨٥ والشحن ٢٥ فالإجمالي ٢١٠، والعرض المباشر أوفر بخمسة.',
+    'smart-cart-checklist':'راجع الكمية ورقم الموديل والبائع، ثم عنوان التوصيل ورسوم الشحن. احذف أي إضافة غير مطلوبة وراجع مجموع الطلب بعد اختيار طريقة الدفع.'
+  };
+  const generic=special+(advice[s]?'<p class="notice">'+advice[s]+'</p>':'')+(marketGuide||base)+questions+related;
+  return layout(`${title} | كوبونات نون`,desc,`${pageHero(title,desc,breadcrumbs([`<a href="/blog">الأدلة</a>`,title]))}<section class="section"><div class="shell"><article class="content">${generic}<div class="hr"></div><h2>أكواد يمكنك تجربتها الآن</h2><div class="grid">${codes.map(c=>couponCard(c,codeMarket(c))).join('')}</div></article></div></section>`,`/guide/${s}`,extra);
 }
 
 // Specific, grounded buying answers for the two market-primary coupon URLs.
@@ -250,11 +268,81 @@ function couponDetail(code){
   const market=marketCodes('SA').includes(code)?'SA':marketCodes('AE').includes(code)?'AE':null;
   if(!market)return null;
   const region=MARKETS[market].label;
-  return layout(`كود نون ${code} | نون ${region}`,`كود نون ${code} مدرج لسوق ${region}. اطلع على الكود وطريقة نسخه وخطوات التحقق من أهلية السلة دون افتراض نسبة خصم ثابتة.`,`${pageHero(`كود نون ${code} في ${region}`,'هذا الكود مدرج في قائمة السوق المحدد. راجع أهلية الحساب والمنتجات في سلة نون قبل الدفع.',breadcrumbs([`<a href="/coupons">كل الأكواد</a>`,code]))}<section class="section"><div class="shell"><p>الكود <strong>${code}</strong> مدرج ضمن أكواد نون ${region} المعتمدة للموقع. وجوده في القائمة لا يضمن قيمة خصم معينة لكل عميل.</p><div class="grid">${couponCard(code,market,true)}</div>${primaryCouponAnswer(code,market)}<p><a href="${market==='SA'?'/saudi':'/uae'}">شوف باقي أكواد نون ${region}</a></p></div></section><section class="section alt"><div class="shell content"><h2>متى تعرف أن الكود يعمل؟</h2><p>بعد إدخاله في خانة الكوبون داخل نون، يجب أن يظهر الخصم أو التغيير في إجمالي السلة. إذا لم يظهر، راجع أهلية الحساب والمنتج والدولة ثم جرّب كودًا آخر.</p><h2>لماذا لا نكتب نسبة خصم ثابتة؟</h2><p>لأن البيانات المتاحة لا تحدد نسبة الخصم أو الحد الأقصى أو شروط كل دولة. لذلك لا نفترض توفيرًا غير موثق؛ نتيجة السلة هي المرجع النهائي.</p></div></section>`,`/coupon/${code.toLowerCase()}`);
+  return layout(`كود نون ${code} | نون ${region}`,`كود نون ${code} مدرج لسوق ${region}. اطلع على الكود وطريقة نسخه وخطوات التحقق من أهلية السلة دون افتراض نسبة خصم ثابتة.`,`${pageHero(`كود نون ${code} في ${region}`,'هذا الكود مدرج في قائمة السوق المحدد. راجع أهلية الحساب والمنتجات في سلة نون قبل الدفع.',breadcrumbs([`<a href="/coupons">كل الأكواد</a>`,code]))}<section class="section"><div class="shell"><p>الكود <strong>${code}</strong> مدرج ضمن أكواد نون ${region} المعتمدة للموقع. وجوده في القائمة لا يضمن قيمة خصم معينة لكل عميل.</p><div class="grid">${couponCard(code,market,true,true)}</div><p><a class="btn" href="/shopping-world#compare-${market.toLowerCase()}">احسب التوفير ${market==='SA'?'بالريال السعودي':'بالدرهم الإماراتي'}</a></p>${primaryCouponAnswer(code,market)}<p><a href="${market==='SA'?'/saudi':'/uae'}">شوف باقي أكواد نون ${region}</a></p></div></section><section class="section alt"><div class="shell content"><h2>متى تعرف أن الكود يعمل؟</h2><p>بعد إدخاله في خانة الكوبون داخل نون، يجب أن يظهر الخصم أو التغيير في إجمالي السلة. إذا لم يظهر، راجع أهلية الحساب والمنتج والدولة ثم جرّب كودًا آخر.</p><h2>لماذا لا نكتب نسبة خصم ثابتة؟</h2><p>لأن البيانات المتاحة لا تحدد نسبة الخصم أو الحد الأقصى أو شروط كل دولة. لذلك لا نفترض توفيرًا غير موثق؛ نتيجة السلة هي المرجع النهائي.</p></div></section>`,`/coupon/${code.toLowerCase()}`);
 }
 
+function basketTool(){
+ return `<style>
+ .basket{padding:clamp(14px,3vw,28px);margin:12px auto 24px;max-width:790px;border:1px solid #ddd6ef;border-radius:20px;background:#fff;box-shadow:0 10px 35px #38236209;scroll-margin-top:145px}
+ .basket h2{margin:0 0 6px;font-size:clamp(21px,3vw,27px)}.basket p{color:#465069;line-height:1.75;margin:6px 0 15px}
+ .basket label{display:grid;gap:7px;font-weight:700;min-width:0;font-size:15px}
+ .basket input,.basket select{background:white;border:1px solid #a49bb9;color:#171329;border-radius:11px;padding:11px;width:100%;min-width:0;min-height:46px;font:16px Tahoma,Arial,sans-serif}
+ .basket input{text-align:right}.basket [aria-invalid=true]{border-color:#ba1637}
+ .basketFields{margin:14px 0;display:grid;gap:14px;grid-template-columns:1fr 1fr}
+ .basket .basketActions{display:flex;gap:10px;flex-wrap:wrap}
+ .basket button{font:bold 15px Tahoma,Arial,sans-serif;min-height:46px;border:0;border-radius:11px;padding:10px 18px;cursor:pointer;color:#522490;background:#f1edfc}
+ .basket button[type=submit]{background:#6424c9;color:#fff;flex:1}
+ .basket output:not(:empty){display:block;padding:14px;margin:14px 0 0;border-radius:12px;color:#13483d;background:#e7faf1;font-weight:700;line-height:1.75;overflow-wrap:anywhere}
+ .basket output[data-state=error]:not(:empty){background:#fff1ed;color:#892513}
+ .basket output[data-state=neutral]:not(:empty){background:#f4f2fc;color:#453473}
+ @media(max-width:550px){.basketFields{grid-template-columns:minmax(0,1fr)}.pageHero{padding:16px 0}.pageHero h1{font-size:26px;margin:6px 0}.pageHero .eyebrow{display:none}.pageHero .small{margin:0}}
+ </style><div class="shell"><form class="basket" id="compare" hidden novalidate autocomplete="off" aria-labelledby="basket-heading">
+ <h2 id="basket-heading">حاسبة التوفير</h2>
+ <p>قارن نفس المنتجات والكميات. اكتب الإجمالي النهائي شامل الشحن والرسوم في كل مرة.</p>
+ <label>بلد التوصيل<select id="basket-country"><option value="SA">السعودية · ريال سعودي</option><option value="AE">الإمارات · درهم إماراتي</option></select></label>
+ <div class="basketFields">
+ <label>الإجمالي قبل الكود<input id="basket-before" dir="ltr" inputmode="decimal" placeholder="مثال 250" required aria-describedby="basket-result"></label>
+ <label>الإجمالي بعد الكود<input id="basket-after" dir="ltr" inputmode="decimal" placeholder="مثال 227.50" required aria-describedby="basket-result"></label>
+ </div>
+ <div class="basketActions"><button type="submit">احسب الفرق</button><button type="reset">مسح</button></div>
+ <output id="basket-result" role="status" aria-live="polite"></output>
+ </form></div><script>
+ (function(){
+  const form=document.getElementById('compare');
+  const country=form.querySelector('select'),fields=[...form.querySelectorAll('input')],out=form.querySelector('output');
+  function cents(value){
+   const text=value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٫,]/g,'.');
+   if(!/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/.test(text))return null;
+   const [units,fraction='']=text.split('.');
+   return Number(units)*100+Number(fraction.padEnd(2,'0'));
+  }
+  function clear(){
+   out.textContent='';
+   fields.forEach(field=>field.removeAttribute('aria-invalid'));
+  }
+  function resetAmounts(){
+   fields.forEach(field=>field.value='');
+   clear();
+  }
+  function selectMarket(){
+   country.value=location.hash==='#compare-ae'?'AE':'SA';
+   if(location.hash==='#compare-ae'||location.hash==='#compare-sa')form.scrollIntoView({block:'start'});
+  }
+  form.addEventListener('input',clear);
+  country.addEventListener('change',resetAmounts);
+  form.addEventListener('reset',event=>{event.preventDefault();resetAmounts();fields[0].focus()});
+  form.addEventListener('submit',event=>{
+   event.preventDefault();clear();
+   const [before,after]=fields.map(field=>cents(field.value));
+   if(before===null||after===null){
+    const field=fields[before===null?0:1];
+    field.setAttribute('aria-invalid','true');
+    out.dataset.state='error';out.textContent='أدخل مبلغًا صحيحًا دون فواصل الآلاف، مع منزلتين عشريتين بحد أقصى، مثل ٢٥٠٫٥٠.';
+    field.focus();return;
+   }
+   const difference=before-after;
+   const amount=(Math.abs(difference)/100).toFixed(2)+(country.value==='AE'?' درهم إماراتي':' ريال سعودي');
+   out.dataset.state=difference>0?'saving':'neutral';
+   out.textContent=difference>0?'وفّرت '+amount+' من إجمالي السلة.':difference<0?'الإجمالي بعد الكود أعلى بمقدار '+amount+'. راجع الشحن وأي عرض اتلغى.':'الإجمالي لم يتغيّر. لا يوجد توفير في المبلغ المدفوع.';
+   out.scrollIntoView({block:'nearest'});
+  });
+  form.hidden=false;selectMarket();
+  window.addEventListener('hashchange',()=>{resetAmounts();selectMarket()});
+ })();
+ </script>`;
+}
 function shoppingWorld(){
-  return layout('عالم التسوق | أدوات اختيار العرض الأفضل','مركز مبسط لاتخاذ قرار شراء أفضل على نون: قارن الكوبون والعرض المباشر والشحن وطريقة الدفع.',`${pageHero('عالم التسوق','اختيارات عملية تساعدك تنظر للسعر النهائي بدل الانجذاب لنسبة خصم فقط.',breadcrumbs(['عالم التسوق']))}<section class="section"><div class="shell grid3"><div class="guide"><span class="kicker">قرار الشراء</span><h3>ابدأ بالسعر النهائي</h3><p>احسب سعر المنتج بعد الكوبون والشحن وأي رسوم بدل مقارنة النسب فقط.</p></div><div class="guide"><span class="kicker">الأهلية</span><h3>افصل بين السوقين</h3><p>راجع السعودية أو الإمارات بشكل مستقل لأن شروط الحملات قد تختلف.</p></div><div class="guide"><span class="kicker">الدفع</span><h3>اختبر طريقة الدفع</h3><p>بعض العروض قد ترتبط ببطاقة أو محفظة معينة؛ افحص ذلك قبل تأكيد الطلب.</p></div></div></section><section class="section alt"><div class="shell"><div class="head"><div><h2>اختصارات مفيدة</h2></div></div><div class="grid4">${CATEGORIES.slice(0,12).map(c=>`<div class="cat"><b>${c[1]}</b><p>${c[2]}</p><p><a href="/saudi/category/${c[0]}">🇸🇦</a> · <a href="/uae/category/${c[0]}">🇦🇪</a></p></div>`).join('')}</div></div></section>`,'/shopping-world');
+  return layout('حاسبة التوفير على نون السعودية والإمارات | عالم التسوق','مركز مبسط لاتخاذ قرار شراء أفضل على نون: قارن الكوبون والعرض المباشر والشحن وطريقة الدفع.',`${pageHero('عالم التسوق','قارن إجمالي الطلب قبل تطبيق الكود وبعده بالريال السعودي أو الدرهم الإماراتي.',breadcrumbs(['عالم التسوق']))}${basketTool()}<section class="section"><div class="shell grid3"><div class="guide"><span class="kicker">قرار الشراء</span><h3>ابدأ بالسعر النهائي</h3><p>احسب سعر المنتج بعد الكوبون والشحن وأي رسوم بدل مقارنة النسب فقط.</p></div><div class="guide"><span class="kicker">الأهلية</span><h3>افصل بين السوقين</h3><p>راجع السعودية أو الإمارات بشكل مستقل لأن شروط الحملات قد تختلف.</p></div><div class="guide"><span class="kicker">الدفع</span><h3>اختبر طريقة الدفع</h3><p>بعض العروض قد ترتبط ببطاقة أو محفظة معينة؛ افحص ذلك قبل تأكيد الطلب.</p></div></div></section><section class="section alt"><div class="shell"><div class="head"><div><h2>اختصارات مفيدة</h2><p><a href="/coupons">اختيار الكود حسب البلد</a> · <a href="/guide/coupon-not-working">حل مشاكل الكود</a> · <a href="/categories">كل التصنيفات</a></p></div></div><div class="grid4">${CATEGORIES.slice(0,12).map(c=>`<div class="cat"><b>${c[1]}</b><p>${c[2]}</p><p><a href="/saudi/category/${c[0]}">🇸🇦 السعودية</a> · <a href="/uae/category/${c[0]}">🇦🇪 الإمارات</a></p></div>`).join('')}</div></div></section>`,'/shopping-world');
 }
 
 function staticPage(type){
