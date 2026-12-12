@@ -83,6 +83,11 @@ const guideUrl=t=>'/'+t.m+'/buying-guide/'+t.slug;
 const guideLinks=(m)=>seo.filter(t=>t.m===m).map(t=>'<li><a href="'+guideUrl(t)+'">'+E(t.key)+'</a></li>').join('');
 function page(m,path,title,desc,body,{indexable=true,faq=[],kind='WebPage'}={}){
  const canonical=origin+(path==='/saudi/noon-coupon-code'?'/saudi-arabia/noon-coupon-code':path);const locale=dirs[m];
+ const suffix=path.split('/').slice(2).join('/');
+ const paired=indexable&&['noon-coupon-code','categories','shopping-guide','buying-guide/first-order','buying-guide/existing-customers','buying-guide/electronics','buying-guide/home-appliances'].includes(suffix);
+ const saPath=(suffix==='noon-coupon-code'?'/saudi-arabia/':'/saudi/')+suffix;
+ const aePath='/uae/'+suffix;
+ const alternates=paired?`<link rel="alternate" hreflang="ar-SA" href="${origin+saPath}"><link rel="alternate" hreflang="en-AE" href="${origin+aePath}">`:'';
  const structured={'@context':'https://schema.org','@graph':[
   {'@type':'Organization','@id':origin+'/#organization',name:'Noon Deals Now',url:origin},
   {'@type':'WebPage','@id':canonical+'#page',url:canonical,name:title,description:desc,inLanguage:locale.lang},
@@ -98,11 +103,11 @@ function page(m,path,title,desc,body,{indexable=true,faq=[],kind='WebPage'}={}){
   '<a href="'+baseUrl(m)+'">'+(isSA(m)?'كود خصم نون السعودية '+code(m):'Noon UAE code '+code(m))+'</a>'+
   '<a href="/'+m+'/categories">'+(isSA(m)?'أقسام السعودية':'UAE categories')+'</a>'+
   '<a href="/blog/'+m+'">'+(isSA(m)?'مدونة السعودية':'UAE blog')+'</a>'+
-  '<a href="/'+m+'/shopping-guide">'+(isSA(m)?'دليل الشراء':'Shopping guide')+'</a></div></section></aside>';
+  '<a href="/'+m+'/shopping-guide">'+(isSA(m)?'دليل الشراء':'Shopping guide')+'</a>'+(paired?`<a lang="${isSA(m)?'en':'ar'}" href="${isSA(m)?aePath:saPath}">${isSA(m)?'United Arab Emirates':'السعودية'}</a>`:'')+'</div></section></aside>';
  return '<!doctype html><html lang="'+locale.lang+'" dir="'+locale.dir+'"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(title)+'</title>'+
   '<meta name="description" content="'+E(desc).slice(0,160)+'"><meta name="robots" content="'+(indexable?'index,follow,max-image-preview:large':'noindex,follow')+'">'+
-  '<link rel="canonical" href="'+canonical+'"><meta property="og:title" content="'+E(title)+'">'+
+  '<link rel="canonical" href="'+canonical+'">'+alternates+'<meta property="og:title" content="'+E(title)+'">'+
   '<meta property="og:url" content="'+canonical+'">'+schema+css+staticAnalytics+'</head><body>'+
   '<header style="background:#fff;padding:12px 3vw"><a href="/" style="font-weight:900">كوبونات نون / Noon Deals Now</a></header>'+NAV+
   '<section class="hero"><div class="w"><p><a href="/">الرئيسية</a> / <a href="/'+m+'">'+locale.name+'</a></p>'+
@@ -178,7 +183,7 @@ const couponHubAnswers=(m)=>{
 let generated=0;
 for(const m of ['saudi','uae']){
  const isArabic=isSA(m),codeNow=code(m);
- const title=isArabic?'كود خصم نون السعودية NOV170 | كوبونات نوفمبر 2026':'Noon UAE promo code NOV188 | November 2026 coupon guide';
+ const title=isArabic?'كود خصم نون السعودية NOV170 | طريقة الاستخدام وشروط الخصم':'Noon UAE promo code NOV188 | How to apply it at checkout';
  const desc=isArabic?'كود نون السعودية NOV170 مع طريقة نسخه وتجربته في السلة وروابط أدلة الجوالات والإلكترونيات والأجهزة المنزلية.':
   'Noon UAE code NOV188 with checkout instructions and practical guides for electronics, beauty and home appliances.';
  const body='<section class="box"><h2>'+(isArabic?'كيف تختبر كود نون السعودية؟':'How to test NOV188 in Noon UAE')+'</h2><p>'+
@@ -258,7 +263,7 @@ for(const m of ['saudi','uae']){
 }
 for(const s of seo){
  const m=s.m,isArabic=isSA(m),p=guideUrl(s),codeNow=code(m);
- const title=s.key+' | '+codeNow+' | '+(isArabic?'نون السعودية نوفمبر 2026':'Noon UAE November 2026');
+ const title=s.key+' | '+codeNow;
  const intro=isArabic?'الشراء الذكي يبدأ بمراجعة احتياجك والمواصفات الحقيقية قبل البحث عن الكوبون. '+s.short+' لا نؤكد نسبة خصم أو أهلية منتج دون ظهورها في سلة نون السعودية.':
   s.short+' This guide explains how to assess product value before trying the owner-listed UAE code at checkout. The listing is not a promise of universal eligibility or a fixed discount.';
  const sections=s.parts.map(([h,b])=>'<h2>'+E(h)+'</h2><p>'+E(b)+'</p>').join('');
