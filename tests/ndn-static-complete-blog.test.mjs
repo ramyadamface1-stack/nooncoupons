@@ -29,7 +29,7 @@ test('every physically verified published R2 article is listed exactly once per 
      }
 
      assert.equal((html.match(/class="blogHeroAside"/g)||[]).length,1,'balanced hero missing '+path);
-     assert.equal((html.match(/aria-label="Quick shopping navigation"/g)||[]).length,0,'duplicate navbar '+path);
+     assert.equal((html.match(/aria-label="(?:Quick shopping navigation|روابط التسوق السريعة)"/g)||[]).length,0,'duplicate navbar '+path);
      assert.equal((html.match(/class="cardTopic"/g)||[]).length,Math.min(15,audit.markets[base]-(n-1)*15),path);
      const slugs=[...html.matchAll(/href="\/articles\/([^"]+)"/g)].map(x=>decodeURIComponent(x[1]));
      assert.equal(slugs.length,3*Math.min(15,audit.markets[base]-(n-1)*15),path);

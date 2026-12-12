@@ -61,7 +61,7 @@ const seo=[
  parts:[['Dimensions','Measure installation space, ventilation and access routes before comparing appliances.'],['Capacity and utility','Compare capacity, energy information and programmes against real household usage, not only promotional headlines.'],['Service and delivery','Look for installation, shipping, warranty and local support terms that could change the true total cost.'],['NOV188 at checkout','Try the owner-listed code on the UAE cart, and base the purchase on the final AED amount.']]}
 ];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAV='<nav aria-label="Quick shopping navigation" style="display:flex!important;flex-wrap:wrap;gap:12px;padding:10px 3vw;background:#fff;border-bottom:1px solid #e1e6ef;font:700 13px Tahoma,Arial"><a href="/saudi/noon-coupon-code">كوبونات السعودية</a><a href="/uae/noon-coupon-code">كوبونات الإمارات</a><a href="/saudi/categories">أقسام السعودية</a><a href="/uae/categories">أقسام الإمارات</a><a href="/brands">البراندات</a><a href="/blog">المدونة</a><a href="/golden-keywords">الكلمات الذهبية</a></nav>';
+const NAV='<nav aria-label="روابط التسوق السريعة" style="display:flex!important;flex-wrap:wrap;gap:12px;padding:10px 3vw;background:#fff;border-bottom:1px solid #e1e6ef;font:700 13px Tahoma,Arial"><a href="/saudi/noon-coupon-code">كوبونات السعودية</a><a href="/uae/noon-coupon-code">كوبونات الإمارات</a><a href="/saudi/categories">أقسام السعودية</a><a href="/uae/categories">أقسام الإمارات</a><a href="/brands">البراندات</a><a href="/blog">المدونة</a><a href="/golden-keywords">دليل الشراء</a></nav>';
 const css='<style>*{box-sizing:border-box}body{margin:0;color:#172033;background:#f8fafc;font-family:Tahoma,Arial,sans-serif;line-height:1.85}a{color:#1558c0;text-underline-offset:3px}.w{width:min(1120px,94%);margin:auto}.hero{padding:30px 0;background:#fff;border-bottom:1px solid #e5e9f0}.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.45}.muted{color:#526175}.columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:22px}.box{padding:20px;background:#fff;border:1px solid #dfe5ef;border-radius:16px;margin:17px 0}.box h2{margin:8px 0;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.linkcard{display:block;background:#fff;padding:17px;border:1px solid #e2e7ef;border-radius:14px;text-decoration:none;color:#182438}.linkcard:hover{border-color:#8258d8}.linkcard strong{display:block}.btn{display:inline-block;padding:10px 16px;background:#6028cc;color:#fff;border:0;border-radius:12px;font-weight:bold;text-decoration:none;cursor:pointer}.btn.alt{background:#152033}.code{font-size:26px;letter-spacing:2px;border:2px dashed #b790e3;background:#f4ecff;border-radius:12px;padding:7px 17px;display:inline-block;direction:ltr;font-weight:900}.notice{background:#fff8df;border-right:3px solid #e0b225;padding:13px}.links a{display:block;margin:9px 0}.faq details{padding:12px;border:1px solid #e4e7ed;margin:10px 0;border-radius:10px}footer{background:#111827;color:#fff;padding:25px 0;margin-top:40px}footer a{color:#fff}@media(max-width:800px){.grid,.columns{grid-template-columns:1fr}.box{padding:14px}}</style>';
 const dirs={
  saudi:{name:'السعودية',desc:'تصفح كود نون السعودية NOV170 وأدلة الشراء وتقسيمات الجوالات والأجهزة والعطور.',lang:'ar-SA',dir:'rtl'},
@@ -319,7 +319,7 @@ for(const m of ['saudi','uae']){
 {
  const p='/en/uae/noon-coupon-code',target='/uae/noon-coupon-code';
  const html='<!doctype html><html lang="en-AE" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
-  '<title>Noon UAE Promo Code NOV188 | Current UAE Coupon Guide</title><meta name="robots" content="noindex,follow">'+
+  '<title>Noon UAE Promo Code NOV188 | Current UAE Coupon Guide</title><meta name="description" content="Continue to the Noon UAE coupon guide for NOV188, eligibility checks and instructions for applying the code at checkout."><meta name="robots" content="noindex,follow">'+
   '<link rel="canonical" href="'+origin+target+'"><meta http-equiv="refresh" content="0;url='+target+'">'+
   css+staticAnalytics+'</head><body>'+NAV+'<main class="w"><h1>Noon UAE promo code NOV188</h1><p>This URL now points to the main UAE market coupon guide.</p>'+
   '<p><a href="'+target+'">Open the Noon UAE coupon guide</a></p></main></body></html>';
@@ -401,7 +401,7 @@ for(const t of specialistBuyerGuides){
  t.sections.map(([h,v])=>'<section><h2>'+E(h)+'</h2><p>'+E(v)+'</p></section>').join('')+
  '<p><a rel="noopener sponsored" target="_blank" href="'+E(t.source)+'">'+
  (ar?'تحقق من التفاصيل المحدثة على نون السعودية الرسمي':'Verify current models at the official Noon UAE store')+'</a></p>'+
- '<p><a href="/'+m+'/golden-keywords">'+(ar?'شاهد فرص الشراء والكلمات الأخرى للسعودية':'Other UAE buyer search guides')+'</a> · '+
+ '<p><a href="/'+m+'/golden-keywords">'+(ar?'تصفّح أدلة الشراء في السعودية':'More UAE shopping guides')+'</a> · '+
  '<a href="/'+m+'/categories">'+(ar?'كل الأقسام':'Categories')+'</a></p></article>';
  await save(path,page(m,path,t.title,t.desc,content,{kind:'Article',faq:t.faq}));
  generated++;
@@ -480,27 +480,24 @@ const prioritizedKeywords={
    detail:'A published product-specific guide to input ports, headphone latency and accessories.'}
  ]
 };
-const keywordTile=(t,m,source)=>{
- const ar=isSA(m),observed=t.gsc&&keywordEvidence.observed[t.gsc];
+const keywordTile=(t,m)=>{
+ const ar=isSA(m);
  return '<article class="linkcard" style="height:100%;display:flex;flex-direction:column;gap:8px">'+
  '<small style="font-weight:700;color:#475569">'+E(t.intent)+'</small>'+
  '<h3 style="margin:0;font-size:18px;line-height:1.55"><a href="'+E(t.href)+'">'+E(t.q)+'</a></h3>'+
  '<p style="margin:0;flex:1;color:#475569">'+E(t.detail)+'</p>'+
- '<small style="color:#475569">'+
- (observed?(ar?'رُصدت صيغة البحث في Search Console':'Observed in Search Console'):
-    (ar?'فرصة تحريرية مرشحة للقياس':'Editorial candidate — search demand unmeasured'))+
- '</small><a href="'+E(t.href)+'" style="font-weight:800">'+
+ '<a href="'+E(t.href)+'" style="font-weight:800">'+
  (ar?'افتح الدليل المختص':'Read the specific guide')+'</a></article>';
 };
 const keywordHtml=(m)=>prioritizedKeywords[m].map(t=>keywordTile(t,m)).join('');
-const evidenceText='هذه عبارات مرتبطة بنية شراء واضحة. ظهرت بعض صيغها في Google Search Console، بينما بقية الموضوعات مرشحة للتحقق. لا تتوفر حاليًا بيانات دقيقة لحجم البحث الشهري أو درجة صعوبة SEO في السعودية والإمارات؛ لذلك لا نصف أي كلمة بأنها الأعلى بحثًا أو الأقل منافسة دون قياس مستقل.';
 const keywordContent=(m)=>{
  const ar=isSA(m);
- return '<section class="box"><h2>'+(ar?'كيف اختيرت الكلمات؟':'How were these search intents chosen?')+'</h2><p>'+
- (ar?evidenceText:'Each topic covers a different purchase decision, rather than changing a brand name in one repeated coupon template. Monthly search volume and organic keyword difficulty have not yet been measured. These are editorial hypotheses, not guaranteed high-volume low-competition rankings.')+
- '</p><p><a href="/golden-keywords">'+(ar?'شوف خريطة السوقين':'Explore the full keyword roadmap')+'</a> · '+
+ return '<section class="box"><h2>'+(ar?'كيف تختار عرض نون السعودية؟':'How should I compare Noon UAE offers?')+'</h2><p>'+
+ (ar?'قارن نفس المنتج عند أكثر من بائع بالريال السعودي، ثم جرّب NOV170 على السلة. إذا ظهر رصيد مؤجل، افصله عن الخصم الفوري عند حساب المبلغ المطلوب اليوم.':
+ 'Compare the same model and warranty in AED. Apply NOV188 at checkout and check the total including delivery. Count wallet credit separately from an immediate discount.')+
+ '</p><p><a href="/golden-keywords">'+(ar?'أدلة السعودية والإمارات':'Explore both markets')+'</a> · '+
  '<a href="/blog/'+m+'">'+(ar?'أحدث مقالات السعودية':'Latest UAE articles')+'</a></p></section>'+
- '<section><h2>'+(ar?'كلمات شراء ودليل مستقل لكل نية':'Distinct buyer-intent guides')+'</h2>'+
+ '<section><h2>'+(ar?'أدلة حسب المنتج ونوع الطلب':'Guides by product and order type')+'</h2>'+
  '<div class="grid">'+keywordHtml(m)+'</div></section>'+
  '<section class="box"><h2>'+(ar?'الخطوة الأخيرة قبل الشراء':'Before you place an order')+'</h2><p>'+
  (ar?'اختر المنتج وفق احتياجك، وثبّت الموديل والبائع والكمية والشحن، ثم جرّب NOV170 في سلة نون السعودية. نسبة الخصم ليست مؤكدة سلفًا.':
@@ -509,10 +506,10 @@ const keywordContent=(m)=>{
 };
 for(const m of ['saudi','uae']){
  const path='/'+m+'/golden-keywords',ar=isSA(m);
- const title=ar?'فرص كلمات نون السعودية: الجوالات والكوبونات والطلب الأول | NOV170':
-  'Noon UAE Buyer Search Guides: First Order, TVs, Electronics | NOV188';
- const desc=ar?'دليل مخصص لعبارات شراء نون السعودية: عروض الجوالات، رصيد نون، الجمعة الصفراء، سامسونج S26 Ultra والطلب الأول؛ محتوى مستقل لكل سؤال.':
-  'Explore distinct Noon UAE buying topics: first-order eligibility, Mini LED TVs, electronics warranties, beauty and appliances. Real guide links, NOV188.';
+ const title=ar?'دليل نون السعودية للجوالات والطلب الأول | NOV170':
+  'Noon UAE Buying Guides for First Orders and TVs | NOV188';
+ const desc=ar?'قارن خيارات الشراء على نون السعودية، من عروض الجوالات، رصيد نون، الجمعة الصفراء، سامسونج S26 Ultra والطلب الأول قبل الدفع.':
+  'Explore distinct Noon UAE buying topics: first-order eligibility, Mini LED TVs, electronics warranties, beauty and appliances. Check the total after applying NOV188.';
  let html=page(m,path,title,desc,keywordContent(m));
  const rows=prioritizedKeywords[m];
  const ld={'@context':'https://schema.org','@type':'ItemList',name:title,
@@ -522,24 +519,22 @@ for(const m of ['saudi','uae']){
  await save(path,html);generated++;
 }
 {
- const path='/golden-keywords',title='الكلمات المفتاحية الذهبية: فرص بحث لنون السعودية والإمارات | أدلة شراء مخصصة';
- const desc='اختيارات مبنية على نية البحث وبيانات Search Console المتاحة، بدون تكرار أسماء البراندات أو اختلاق حجم البحث. السعودية NOV170 والإمارات NOV188.';
+ const path='/golden-keywords',title='أدلة اختيار المنتجات واستخدام كوبونات نون السعودية والإمارات';
+ const desc='اختر بلدك وقارن الأسعار والضمان والشحن قبل تجربة NOV170 في السعودية أو NOV188 في الإمارات.';
  const section=(m)=>{
  const ar=isSA(m);
- return '<section class="box" id="'+m+'"><h2>'+(ar?'السعودية — فرص بحث مرتبطة بـNOV170':'UAE — purchase intents with NOV188')+'</h2>'+
+ return '<section class="box" id="'+m+'"><h2>'+(ar?'السعودية — أدلة الشراء وتجربة NOV170':'UAE — buying guides for NOV188')+'</h2>'+
  '<p>'+(ar?'موضوعات منفصلة عن الجوالات والطلب الأول والرصيد والتسوق الموسمي، مع الربط المباشر بالدليل المتخصص.':
    'Specific questions about eligible first orders, TV selection, warranties, skincare and appliances.')+'</p>'+
- '<p><a href="/'+m+'/golden-keywords">'+(ar?'جميع فرص السعودية':'All UAE buying topics')+'</a> · '+
+ '<p><a href="/'+m+'/golden-keywords">'+(ar?'كل أدلة السعودية':'All UAE buying topics')+'</a> · '+
  '<a href="/blog/'+m+'">'+(ar?'مقالات السعودية':'UAE articles')+'</a></p>'+
  '<div class="grid" dir="'+(ar?'rtl':'ltr')+'">'+keywordHtml(m)+'</div></section>';
  };
- const main='<section class="box"><h2>مش كل كلمة فيها «نون» فرصة ذهبية</h2><p>'+E(evidenceText)+'</p>'+
- '<p>بدل 60 عنوانًا متشابهًا، اخترنا موضوعات مختلفة ووصلنا كل موضوع بدليله المتخصص. يمكنك الانتقال للدولة المناسبة دون اختلاط الكوبونات.</p>'+
- '<p><a href="#saudi">فرص السعودية</a> · <a href="#uae">UAE opportunities</a> · <a href="/editorial-policy">السياسة التحريرية</a></p>'+
- '<p><strong>مصدر الرصد:</strong> '+E(keywordEvidence.source)+'. مصدر قياس صعوبة الكلمات وحجم البحث: غير متاح بعد.</p></section>'+
+ const main='<section class="box"><h2>كيف تختار الدليل المناسب؟</h2><p>ابدأ ببلد التوصيل، ثم اختر نوع الطلب أو المنتج. قارن سعر المنتج نفسه من بائعين مختلفين دون إغفال تكلفة الشحن ومدة الضمان.</p>'+
+ '<p><a href="#saudi">أدلة السعودية</a> · <a href="#uae">UAE guides</a> · <a href="/editorial-policy">السياسة التحريرية</a></p></section>'+
  section('saudi')+section('uae')+
- '<section class="box"><h2>الأسئلة الشائعة</h2><p><strong>هل هذه أعلى الكلمات بحثًا وأقلها منافسة؟</strong> لا يمكن تأكيد ذلك دون أرقام حجم البحث وصعوبة SEO للسوق السعودي والإماراتي؛ المعروض الآن فرص أولية واضحة النية.</p>'+
- '<p><strong>هل الصفحات مكررة؟</strong> لا نعيد نفس قالب البراند؛ كل رابط يتناول قرارًا مختلفًا عند الشراء أو مشكلة خاصة بالكوبون.</p></section>';
+ '<section class="box"><h2>الأسئلة الشائعة</h2><p><strong>ماذا أفعل إذا كان الكود غير متاح؟</strong> تأكد من بلد الحساب والحد الأدنى للطلب والمنتجات المشمولة، ثم راجع <a href="/guide/coupon-not-working">أسباب رفض الكود</a>.</p>'+
+ '<p><strong>هل أشتري إذا لم ينطبق الكود؟</strong> قارن المبلغ النهائي شاملًا الشحن بعرض آخر للمنتج نفسه وبنفس الضمان قبل اتخاذ القرار.</p></section>';
  let html=page('saudi',path,title,desc,main);
  const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,url:origin+path,
   description:desc,inLanguage:'ar-SA',
@@ -570,7 +565,7 @@ const slogan='<section class="section" id="commercial-buying-intent"><div class=
  '<a href="/uae/buying-guide/existing-customers" lang="en">Noon UAE for existing customers</a> · '+
  '<a href="/uae/buying-guide/first-order" lang="en">Noon UAE first order</a> · '+
  '<a href="/guide/coupon-not-working">لماذا قد يرفض نون الكود؟</a></p>'+
- '<p><a href="/golden-keywords" style="color:#1558c0;font-weight:900">صفحة الكلمات المفتاحية الذهبية للسعودية والإمارات</a></p><h3>أدلة شراء بنية البحث العالية</h3><div class="chips">'+
+ '<p><a href="/golden-keywords" style="color:#1558c0;font-weight:900">أدلة اختيار المنتجات للسعودية والإمارات</a></p><h3>اختر حسب نوع الطلب أو المنتج</h3><div class="chips">'+
  seo.map(s=>'<a style="display:inline-block;padding:8px 11px;margin:5px;background:#fff;border:1px solid #ddd;border-radius:12px;color:#1558c0" href="'+guideUrl(s)+'">'+E(s.key)+'</a>').join('')+'</div></div></section>';
 const rootFile=resolve(root,'index.html');
 const home=await readFile(rootFile,'utf8');
@@ -581,7 +576,7 @@ const files=(await readdir(root,{recursive:true})).filter(x=>/^(?:blog[\/]|blog\
 let updated=0;
 for(const name of files){
  const file=resolve(root,name),html=await readFile(file,'utf8');
- if(name==='blog.html'||name.startsWith('blog/')||html.includes('data-blog-premium="v1"')||html.includes('Quick shopping navigation')||html.includes('class="ndn-commercial-shortcuts"'))continue;
+ if(name==='blog.html'||name.startsWith('blog/')||html.includes('data-blog-premium="v1"')||html.includes('روابط التسوق السريعة')||html.includes('class="ndn-commercial-shortcuts"'))continue;
  if(!html.includes('</header>'))continue;
  await writeFile(file,html.replace('</header>','</header>'+NAV),'utf8');updated++;
 }
