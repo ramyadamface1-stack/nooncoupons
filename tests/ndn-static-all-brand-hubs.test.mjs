@@ -26,6 +26,19 @@ test('entire brand directory has country-specific quota-free market URLs',()=>{
      assert.ok(html.includes('coupon_copy_success')&&html.includes('store_outbound_click'),path);
      assert.ok(html.includes('href="/brands"'),path);
      assert.ok(!html.includes('Please check back later'),path);
+     const other=m==='saudi'?'uae':'saudi';
+     assert.ok(html.includes('href="/'+other+'/brand/'+slug+'"'),path);
+     for(const [market,language] of [['saudi','ar-SA'],['uae','en-AE']]){
+       assert.ok(html.includes('hreflang="'+language+'" href="https://noondealsnow.com/'+market+'/brand/'+slug+'"'),path);
+     }
+     assert.ok(html.includes('href="/search"')&&html.includes('aria-live="polite"'),path);
+     assert.doesNotMatch(html,/<\/section>\/(saudi|uae)\/(category|buying-guide)\//,path);
+     const links=[...html.matchAll(/<li><a href="(\/(?:saudi|uae)\/(?:category|buying-guide)\/[^"]+)"/g)];
+     assert.ok(links.length>=2,path);
+     for(const [,href] of links){
+       assert.ok(href.startsWith('/'+m+'/'),path);
+       assert.ok(existsSync(root+href+'.html'),href);
+     }
      if(['nike','adidas','puma','skechers'].includes(slug))assert.ok(html.includes('/'+m+'/category/shoes')||html.includes('/'+m+'/category/sports'),'fashion link not relevant '+path);
      if(slug==='samsonite')assert.ok(html.includes('/'+m+'/category/bags'),'travel brand goes to bags '+path);
    }

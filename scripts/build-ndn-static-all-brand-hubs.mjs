@@ -73,6 +73,16 @@ function deepLinks(m,brand){
   ?'/'+m+'/category/'+x.slice(9)
   :'/'+m+'/buying-guide/'+x);
 }
+const categorySlug={'men-fashion':'fashion-men','women-fashion':'fashion-women',tvs:'tv',appliances:'home-appliances',computers:'office','home-kitchen':'kitchen','baby-kids':'baby'};
+const categoryEnglish={mobiles:'Mobile phones',tablets:'Tablets',laptops:'Laptops',audio:'Headphones and audio',tvs:'Televisions',appliances:'Home appliances',electronics:'Electronics',gaming:'Gaming',computers:'Office equipment',beauty:'Beauty and personal care','home-kitchen':'Kitchen',shoes:'Shoes',sports:'Sports and fitness','men-fashion':"Men’s fashion",'women-fashion':"Women’s fashion",bags:'Bags',travel:'Travel','baby-kids':'Baby products'};
+const guideLabels={
+ 'mobile-phones':['اختيار الجوال','Mobile phones'],electronics:['شراء الإلكترونيات','Electronics'],
+ 'home-appliances':['اختيار الأجهزة المنزلية','Home appliances'],baby:['مستلزمات الأطفال','Baby products'],
+ 'perfumes-beauty':['العطور والعناية','Perfumes and beauty'],beauty:['الجمال والعناية','Beauty and personal care'],
+ 'first-order':['الطلب الأول','First order'],shoes:['الأحذية','Shoes'],sports:['الرياضة','Sports'],
+ 'fashion-men':['أزياء الرجال','Men’s fashion'],bags:['الحقائب','Bags'],travel:['السفر','Travel'],
+ gaming:['الألعاب الإلكترونية','Gaming'],office:['تجهيز المكتب','Office equipment']
+};
 function brandHtml(m,slug,b){
  const loc=market[m],code=loc.code,path='/'+m+'/brand/'+slug,canonical=origin+path;
  const cats=(b.categories||[]).filter(x=>CATEGORIES[x]);
@@ -95,11 +105,14 @@ function brandHtml(m,slug,b){
    'For an apples-to-apples comparison, keep the model and configuration consistent. Look at the seller, return rights, shipping and any setup costs. The best offer is the suitable item at the lowest final payable amount, not the largest advertised percentage.'
   ];
  const modelNames=lines.map(([id,v])=>v.label);
- const categoryList=cats.map(c=>CATEGORIES[c].label);
+ const categoryList=cats.map(c=>{
+   const name=ar(m)?CATEGORIES[c].label:categoryEnglish[c];
+   return name?`<li><a href="/${m}/category/${categorySlug[c]||c}">${escape(name)}</a></li>`:'';
+ });
  const intro='<section class="panel"><h2>'+(ar(m)?'كيف تختار '+escape(b.label)+' من نون السعودية؟':'How to buy '+escape(b.label)+' on Noon UAE')+'</h2>'+
  paragraphs.map(x=>'<p>'+escape(x)+'</p>').join('')+'</section>';
  const list=categoryList.length?'<section class="panel"><h2>'+(ar(m)?'الفئات المرتبطة بالبراند':'Relevant product categories')+'</h2>'+
-  '<p>'+escape(categoryDesc.slice(0,2).join(' '))+'</p><ul>'+categoryList.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>'+
+  (ar(m)?'<p>'+escape(categoryDesc.slice(0,2).join(' '))+'</p>':'')+'<ul>'+categoryList.join('')+'</ul>'+
   '<p><a href="/'+m+'/categories">'+(ar(m)?'عرض كل أقسام السعودية':'Explore UAE shopping categories')+'</a></p></section>':'';
  const models='<section class="panel"><h2>'+(ar(m)?'عائلات المنتجات للبحث والمقارنة':'Product families to compare')+'</h2>'+
  (modelNames.length?'<ul>'+modelNames.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>':
@@ -114,7 +127,7 @@ function brandHtml(m,slug,b){
  'Include delivery, installation where required and any essential accessory in the AED total. Enter '+code+' on an unchanged cart and compare the payable amount.')+
  '</p></section>';
  const guides=deepLinks(m,b),links='<section class="panel"><h2>'+(ar(m)?'أدلة شراء أخرى لهذا السوق':'Related UAE buying guides')+'</h2><ul>'+
- guides.map(x=>'<li><a href="'+x+'">'+escape(ar(m)?'دليل شراء نون السعودية — '+x.split('/').at(-1).replace(/-/g,' '):'Noon UAE buying guide — '+x.split('/').at(-1).replace(/-/g,' '))+'</a></li>').join('')+
+ guides.map(x=>'<li><a href="'+x+'">'+escape(guideLabels[x.split('/').at(-1)]?.[ar(m)?0:1]||(ar(m)?'دليل الشراء':'Buying guide'))+'</a></li>').join('')+
  '</ul><p><a href="/brands">'+(ar(m)?'دليل كل البراندات':'Browse all brands')+'</a></p></section>';
  const faqs=ar(m)?[
   ['هل كود NOV170 متاح لكل منتجات '+b.label+'؟','لا يمكن تأكيد أهلية كل منتج أو حساب. الرسالة والإجمالي النهائي في سلة نون السعودية هما المرجع.'],
@@ -125,38 +138,40 @@ function brandHtml(m,slug,b){
   ['Are prices or models guaranteed available?','No live inventory or price is asserted by this guide; consult the official UAE storefront.']];
  const faq='<section class="panel faq"><h2>'+(ar(m)?'الأسئلة الشائعة':'Frequently asked questions')+'</h2>'+
  faqs.map(([q,a])=>'<details><summary>'+escape(q)+'</summary><p>'+escape(a)+'</p></details>').join('')+'</section>';
- const coupon='<section class="coupon" aria-label="coupon"><h2>'+(ar(m)?'نسخ كود نون السعودية':'Copy Noon UAE coupon')+'</h2>'+
- '<strong class="code">'+code+'</strong> <button type="button" data-code="'+code+'" data-market="'+loc.country+'">'+(ar(m)?'نسخ الكود':'Copy code')+'</button> '+
+ const coupon='<section class="coupon" id="coupon" aria-label="'+(ar(m)?'كوبون السعودية':'UAE coupon')+'"><h2>'+(ar(m)?'نسخ كود نون السعودية':'Copy Noon UAE coupon')+'</h2>'+
+ '<strong class="code">'+code+'</strong> <button type="button" aria-live="polite" data-code="'+code+'" data-market="'+loc.country+'">'+(ar(m)?'نسخ الكود':'Copy code')+'</button> '+
  '<a class="shop" href="'+loc.store+'" rel="noopener noreferrer sponsored" target="_blank" data-shop-click="'+code+'" data-market="'+loc.country+'">'+
  (ar(m)?'افتح نون السعودية':'Open Noon UAE')+'</a><p>'+
  (ar(m)?'الكود مدرج لدى صاحب الموقع. نتيجة تطبيقه تعتمد على شروط الطلب والسلة لدى نون ولا نضمن نسبة أو سقف خصم.':
  'The code is owner-listed. Only the official checkout confirms item eligibility, any savings and the final total.')+'</p></section>';
  const data={'@context':'https://schema.org','@graph':[
  {'@type':'WebPage','@id':canonical+'#webpage',name:title,description,url:canonical,inLanguage:loc.language,isPartOf:{'@id':origin+'/#website'}},
- {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
- {'@type':'ListItem',position:2,name:'Brands',item:origin+'/brands'},
+ {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:ar(m)?'الرئيسية':'Home',item:origin+'/'},
+ {'@type':'ListItem',position:2,name:ar(m)?'الماركات':'Brands',item:origin+'/brands'},
  {'@type':'ListItem',position:3,name:b.label+' '+loc.name,item:canonical}]},
  {'@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
  ]};
- const nav='<nav class="nav"><a href="/">Home</a><a href="/brands">'+(ar(m)?'البراندات':'Brands')+'</a>'+
- '<a href="/saudi/noon-coupon-code">'+(ar(m)?'كوبونات السعودية':'Saudi coupons')+'</a>'+
+ const other=ar(m)?'uae':'saudi';
+ const alternates=`<link rel="alternate" hreflang="ar-SA" href="${origin}/saudi/brand/${slug}"><link rel="alternate" hreflang="en-AE" href="${origin}/uae/brand/${slug}">`;
+ const nav='<nav class="nav"><a href="/">'+(ar(m)?'الرئيسية':'Home')+'</a><a href="/search">'+(ar(m)?'بحث':'Search')+'</a><a href="/'+other+'/brand/'+slug+'">'+escape(b.label)+(ar(m)?' في الإمارات':' in Saudi Arabia')+'</a><a href="/brands">'+(ar(m)?'البراندات':'Brands')+'</a>'+
+ '<a href="/saudi-arabia/noon-coupon-code">'+(ar(m)?'كوبونات السعودية':'Saudi coupons')+'</a>'+
  '<a href="/uae/noon-coupon-code">'+(ar(m)?'كوبونات الإمارات':'UAE coupons')+'</a>'+
  '<a href="/'+m+'/categories">'+(ar(m)?'أقسام نون':'Categories')+'</a><a href="/blog/'+m+'">'+(ar(m)?'مقالات السوق':'Market articles')+'</a>'+
   '<a href="/golden-keywords">'+(ar(m)?'دليل الشراء':'Buying guides')+'</a></nav>';
- const css='<style>*{box-sizing:border-box}body{font:16px/1.85 Tahoma,Arial,sans-serif;margin:0;color:#142235;background:#f7f9fd}a{color:#1856af;text-underline-offset:3px}.shell{max-width:1100px;margin:auto;padding:0 4%}.header{background:#fff;padding:16px 0;border-bottom:1px solid #d9dfea}.nav{display:flex;flex-wrap:wrap;gap:15px}.nav a{font-weight:700;font-size:14px}.hero{background:#fff;padding:28px 0;border-bottom:1px solid #dfe5ee}.hero h1{font-size:clamp(25px,4vw,43px);line-height:1.45}.hero p{max-width:900px;color:#52627c}.panel,.coupon{background:#fff;border:1px solid #dee5f0;border-radius:15px;padding:22px;margin:18px 0}.panel h2,.coupon h2{line-height:1.5;font-size:23px}.panel h3{font-size:18px}.coupon{border-color:#b69edb;background:#fbf8ff}.code{display:inline-block;background:#fff4d0;border:2px dashed #9c6ede;padding:8px 16px;border-radius:10px;letter-spacing:2px;direction:ltr;font-size:24px}button,.shop{display:inline-block;background:#6423c4;color:#fff;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:800;font-size:15px;cursor:pointer;margin:5px}.shop{background:#1b273c}.faq details{background:#f8faff;padding:12px;border-radius:9px;margin:10px 0}.faq summary{font-weight:800;cursor:pointer}footer{background:#152034;color:#fff;padding:25px 0;margin-top:30px}footer a{color:#fff}@media(max-width:650px){.panel,.coupon{padding:14px}.nav{gap:10px}}</style>';
- const js='<script>document.addEventListener("click",async e=>{const link=e.target.closest("a[data-shop-click]");if(link&&typeof gtag==="function")gtag("event","store_outbound_click",{coupon_code:link.dataset.shopClick,market:link.dataset.market,source:"brand_static"});const b=e.target.closest("button[data-code]");if(!b)return;const code=b.dataset.code;try{await navigator.clipboard.writeText(code);const old=b.textContent;b.textContent="Copied / تم النسخ";setTimeout(()=>b.textContent=old,1500);if(typeof gtag==="function")gtag("event","coupon_copy_success",{coupon_code:code,market:b.dataset.market,source:"brand_static"})}catch{prompt("Copy coupon",code)}})</script>';
+ const css='<style>*{box-sizing:border-box}body{font:16px/1.85 Tahoma,Arial,sans-serif;margin:0;color:#142235;background:#f7f9fd}a{color:#1856af;text-underline-offset:3px}.shell{max-width:1100px;margin:auto;padding:0 4%}.header{background:#fff;padding:16px 0;border-bottom:1px solid #d9dfea}.nav{display:flex;flex-wrap:wrap;gap:15px}.nav a{font-weight:700;font-size:14px}.hero{background:#fff;padding:28px 0;border-bottom:1px solid #dfe5ee}.hero h1{font-size:clamp(25px,4vw,43px);line-height:1.45}.hero p{max-width:900px;color:#52627c}.panel,.coupon{background:#fff;border:1px solid #dee5f0;border-radius:15px;padding:22px;margin:18px 0}.panel h2,.coupon h2{line-height:1.5;font-size:23px}.panel h3{font-size:18px}.coupon{border-color:#b69edb;background:#fbf8ff}.code{display:inline-block;background:#fff4d0;border:2px dashed #9c6ede;padding:8px 16px;border-radius:10px;letter-spacing:2px;direction:ltr;font-size:24px}button,.shop{min-height:44px;display:inline-block;background:#6423c4;color:#fff;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:800;font-size:15px;cursor:pointer;margin:5px}.shop{background:#1b273c}.faq details{background:#f8faff;padding:12px;border-radius:9px;margin:10px 0}.faq summary{font-weight:800;cursor:pointer}footer{background:#152034;color:#fff;padding:25px 0;margin-top:30px}footer a{color:#fff}@media(max-width:650px){.panel,.coupon{padding:14px}.nav{gap:5px 12px}.hero{padding:10px 0}.hero h1{font-size:23px;margin:8px 0}.hero p{margin:6px 0;font-size:14px;line-height:1.55}.header{padding:8px 0}.nav a{font-size:13px}.hero h1{font-size:21px}.coupon .code{padding:3px 14px}.coupon{margin-top:12px}.coupon h2{margin:0 0 8px}.coupon button,.coupon .shop{display:block;width:100%;text-align:center;margin:8px 0}.shell{overflow-wrap:anywhere}}</style>';
+ const js='<script>document.addEventListener("click",async e=>{const link=e.target.closest("a[data-shop-click]");if(link&&typeof gtag==="function")gtag("event","store_outbound_click",{coupon_code:link.dataset.shopClick,market:link.dataset.market,source:"brand_static"});const b=e.target.closest("button[data-code]");if(!b)return;const code=b.dataset.code;try{await navigator.clipboard.writeText(code);const old=b.dataset.label||b.textContent;b.dataset.label=old;clearTimeout(b.timer);b.textContent=b.dataset.market==="SA"?"تم النسخ ✓":"Copied ✓";b.timer=setTimeout(()=>b.textContent=old,1500);if(typeof gtag==="function")gtag("event","coupon_copy_success",{coupon_code:code,market:b.dataset.market,source:"brand_static"})}catch{prompt(b.dataset.market==="SA"?"انسخ الكود يدويًا":"Copy coupon",code)}})</script>';
  const html='<!doctype html><html lang="'+loc.language+'" dir="'+loc.dir+'"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title>'+
   '<meta name="description" content="'+escape(description)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+
-  '<link rel="canonical" href="'+canonical+'"><meta property="og:title" content="'+escape(title)+'">'+
+  '<link rel="canonical" href="'+canonical+'">'+alternates+'<meta property="og:title" content="'+escape(title)+'">'+
   '<meta property="og:description" content="'+escape(description)+'"><meta property="og:url" content="'+canonical+'">'+
   '<meta name="ndn-static-brand-catalog" content="v1">'+
   '<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>'+css+'</head><body>'+
   '<header class="header"><div class="shell">'+nav+'</div></header><section class="hero"><div class="shell">'+
-  '<p><a href="/">Home</a> / <a href="/brands">Brands</a> / '+escape(b.label)+'</p>'+
+  '<p><a href="/">'+(ar(m)?'الرئيسية':'Home')+'</a> / <a href="/brands">'+(ar(m)?'الماركات':'Brands')+'</a> / '+escape(b.label)+'</p>'+
   '<h1>'+escape(title)+'</h1><p>'+escape(description)+'</p></div></section>'+
-  '<main class="shell">'+intro+list+models+check+guides+faq+coupon+'</main>'+
-  '<footer><div class="shell"><strong>Noon Deals Now — Independent shopping guides</strong><p><a href="/editorial-policy">Editorial policy</a> · <a href="/coupon-verification">Coupon methodology</a> · <a href="/brands">All brands</a></p></div></footer>'+js+'</body></html>';
+  '<main class="shell">'+coupon+intro+list+models+check+links+faq+'</main>'+
+  '<footer><div class="shell"><strong>Noon Deals Now · '+(ar(m)?'أدلة تسوّق مستقلة':'Independent shopping guides')+'</strong><p><a href="/editorial-policy">'+(ar(m)?'سياسة التحرير':'Editorial policy')+'</a> · <a href="/coupon-verification">'+(ar(m)?'منهجية مراجعة الأكواد':'Coupon methodology')+'</a> · <a href="/brands">'+(ar(m)?'كل الماركات':'All brands')+'</a></p></div></footer>'+js+'</body></html>';
  return html;
 }
 const home=await readFile(resolve(root,'index.html'),'utf8');

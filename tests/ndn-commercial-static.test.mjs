@@ -183,3 +183,21 @@ test('returning customer intent pages answer actual checkout questions without f
  assert.ok(home.includes('href="/saudi/buying-guide/existing-customers"'));
  assert.ok(home.includes('href="/uae/buying-guide/existing-customers"'));
 });
+
+test('all category cards match the market language and link back to the other country',async()=>{
+ const {PUBLIC_CATEGORIES}=await import('../index.js');
+ const descriptions=new Set();
+ for(const [slug] of PUBLIC_CATEGORIES){
+  for(const market of ['saudi','uae']){
+   const other=market==='saudi'?'uae':'saudi';
+   const html=page('/'+market+'/category/'+slug);
+   const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+   assert.ok(desc&&!descriptions.has(desc),slug);
+   descriptions.add(desc);
+   assert.ok(html.includes('href="/'+other+'/category/'+slug+'"'),slug);
+   assert.ok(html.includes('href="/search"'),slug);
+   if(market==='uae')assert.doesNotMatch(html.match(/<h1>(.*?)<\/h1>/)[1]+desc,/[ء-ي]/);
+  }
+ }
+ assert.equal(descriptions.size,84);
+});

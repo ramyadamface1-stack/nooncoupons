@@ -62,7 +62,52 @@ const seo=[
 ];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAV='<nav aria-label="روابط التسوق السريعة" style="display:flex!important;flex-wrap:wrap;gap:12px;padding:10px 3vw;background:#fff;border-bottom:1px solid #e1e6ef;font:700 13px Tahoma,Arial"><a href="/saudi/noon-coupon-code">كوبونات السعودية</a><a href="/uae/noon-coupon-code">كوبونات الإمارات</a><a href="/saudi/categories">أقسام السعودية</a><a href="/uae/categories">أقسام الإمارات</a><a href="/brands">البراندات</a><a href="/blog">المدونة</a><a href="/golden-keywords">دليل الشراء</a></nav>';
-const css='<style>*{box-sizing:border-box}body{margin:0;color:#172033;background:#f8fafc;font-family:Tahoma,Arial,sans-serif;line-height:1.85}a{color:#1558c0;text-underline-offset:3px}.w{width:min(1120px,94%);margin:auto}.hero{padding:30px 0;background:#fff;border-bottom:1px solid #e5e9f0}.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.45}.muted{color:#526175}.columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:22px}.box{padding:20px;background:#fff;border:1px solid #dfe5ef;border-radius:16px;margin:17px 0}.box h2{margin:8px 0;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.linkcard{display:block;background:#fff;padding:17px;border:1px solid #e2e7ef;border-radius:14px;text-decoration:none;color:#182438}.linkcard:hover{border-color:#8258d8}.linkcard strong{display:block}.btn{display:inline-block;padding:10px 16px;background:#6028cc;color:#fff;border:0;border-radius:12px;font-weight:bold;text-decoration:none;cursor:pointer}.btn.alt{background:#152033}.code{font-size:26px;letter-spacing:2px;border:2px dashed #b790e3;background:#f4ecff;border-radius:12px;padding:7px 17px;display:inline-block;direction:ltr;font-weight:900}.notice{background:#fff8df;border-right:3px solid #e0b225;padding:13px}.links a{display:block;margin:9px 0}.faq details{padding:12px;border:1px solid #e4e7ed;margin:10px 0;border-radius:10px}footer{background:#111827;color:#fff;padding:25px 0;margin-top:40px}footer a{color:#fff}@media(max-width:800px){.grid,.columns{grid-template-columns:1fr}.box{padding:14px}}</style>';
+const englishNav='<nav aria-label="Shopping links" style="display:flex;flex-wrap:wrap;gap:12px;padding:10px 3vw;background:#fff;border-bottom:1px solid #e1e6ef;font:700 13px Tahoma,Arial"><a href="/search">Search</a><a href="/uae/noon-coupon-code">UAE coupons</a><a href="/saudi-arabia/noon-coupon-code">Saudi coupons</a><a href="/uae/categories">UAE categories</a><a href="/brands">Brands</a><a href="/blog/uae">UAE articles</a><a href="/golden-keywords">Buying guides</a></nav>';
+const css='<style>*{box-sizing:border-box}body{margin:0;color:#172033;background:#f8fafc;font-family:Tahoma,Arial,sans-serif;line-height:1.85}a{color:#1558c0;text-underline-offset:3px}.w{width:min(1120px,94%);margin:auto}.hero{padding:30px 0;background:#fff;border-bottom:1px solid #e5e9f0}.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.45}.muted{color:#526175}.columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:22px}.box{padding:20px;background:#fff;border:1px solid #dfe5ef;border-radius:16px;margin:17px 0}.box h2{margin:8px 0;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.linkcard{display:block;background:#fff;padding:17px;border:1px solid #e2e7ef;border-radius:14px;text-decoration:none;color:#182438}.linkcard:hover{border-color:#8258d8}.linkcard strong{display:block}.btn{display:inline-block;min-height:44px;font-size:15px;padding:10px 16px;background:#6028cc;color:#fff;border:0;border-radius:12px;font-weight:bold;text-decoration:none;cursor:pointer}.btn.alt{background:#152033}.code{font-size:26px;letter-spacing:2px;border:2px dashed #b790e3;background:#f4ecff;border-radius:12px;padding:7px 17px;display:inline-block;direction:ltr;font-weight:900}.notice{background:#fff8df;border-right:3px solid #e0b225;padding:13px}.links a{display:block;margin:9px 0}.faq details{padding:12px;border:1px solid #e4e7ed;margin:10px 0;border-radius:10px}footer{background:#111827;color:#fff;padding:25px 0;margin-top:40px}footer a{color:#fff}@media(max-width:800px){.grid,.columns{grid-template-columns:minmax(0,1fr)}.columns>*{min-width:0}.w{overflow-wrap:anywhere}.box{padding:14px}.hero{padding:10px 0}.hero h1{font-size:22px;margin:6px 0}.hero p{margin:4px 0}.box h2{font-size:20px}#coupon .btn{display:block;width:100%;text-align:center;margin-top:8px}#coupon h2{margin-top:0}#coupon .code{padding:3px 14px}.box table{min-width:0!important;table-layout:fixed;font-size:14px}.box th:first-child{width:34%}}</style>';
+const uaeCategories={
+ "electronics":["Electronics", "Compare model numbers, regional versions and warranty coverage."],
+ "mobiles":["Mobile phones", "Check storage, SIM support and the regional version before comparing prices."],
+ "laptops":["Laptops", "Match the processor, memory, keyboard layout and operating system."],
+ "gaming":["Gaming", "Check platform compatibility, edition and included accessories."],
+ "tv":["Televisions", "Compare screen size, panel type, inputs and installation charges."],
+ "home-appliances":["Home appliances", "Check capacity, dimensions, installation and warranty service."],
+ "kitchen":["Kitchen", "Compare materials, capacity and the items included in each set."],
+ "home":["Home and furniture", "Measure your space and include delivery and assembly fees."],
+ "fashion-men":["Men’s fashion", "Use the size chart and compare fabric, fit and return terms."],
+ "fashion-women":["Women’s fashion", "Compare garment measurements, fabric and available colours."],
+ "kids-fashion":["Kids’ clothing", "Match the size chart to height and check the number of pieces."],
+ "beauty":["Beauty and personal care", "Compare shade, volume, packaging and seller details."],
+ "perfumes":["Perfumes", "Match the fragrance concentration, bottle size and edition."],
+ "grocery":["Groceries", "Compare unit prices, pack sizes and delivery charges."],
+ "baby":["Baby products", "Compare pack quantities, sizes and the listed age range."],
+ "toys":["Toys", "Review age recommendations, parts and included batteries."],
+ "sports":["Sports and fitness", "Compare dimensions, materials and included equipment."],
+ "health":["Health and wellness", "Check the exact item, pack size and seller information."],
+ "watches":["Watches", "Compare case dimensions, movement and strap material."],
+ "jewelry":["Jewellery", "Review material, dimensions and the number of pieces."],
+ "bags":["Bags", "Compare capacity, dimensions, compartments and closures."],
+ "shoes":["Shoes", "Match the sizing system and check width and return terms."],
+ "automotive":["Car accessories", "Confirm compatibility with the model and year of your car."],
+ "tools":["Tools", "Compare kit contents and whether a battery and charger are included."],
+ "books":["Books", "Check the ISBN, edition, language and binding."],
+ "stationery":["Stationery", "Compare sheet counts, paper size and quantities per pack."],
+ "pet-supplies":["Pet supplies", "Compare sizes, pack weights and product variants."],
+ "travel":["Travel and luggage", "Check external measurements, weight and wheel design."],
+ "garden":["Garden and outdoor", "Compare dimensions, materials and outdoor suitability."],
+ "office":["Office equipment", "Check workspace dimensions and equipment compatibility."],
+ "smart-home":["Smart home", "Confirm network requirements, hub support and compatible devices."],
+ "audio":["Audio and headphones", "Compare connections, battery life and included accessories."],
+ "cameras":["Cameras", "Check whether the listed price covers the body alone or a lens kit."],
+ "tablets":["Tablets", "Compare storage, mobile connectivity and stylus support."],
+ "wearables":["Wearables", "Check phone compatibility, case size and strap options."],
+ "coffee":["Coffee and accessories", "Check machine compatibility, serving counts and cost per cup."],
+ "air-care":["Air care", "Compare room coverage, filter availability and replacement costs."],
+ "cleaning":["Cleaning supplies", "Compare quantities, compatible surfaces and refill prices."],
+ "lighting":["Lighting", "Check bulb fittings, brightness and colour temperature."],
+ "gifts":["Gifts", "Check the contents of each set and expected delivery date."],
+ "deals":["Deals", "Compare the same item and seller before and after applying a coupon."],
+ "new-arrivals":["New arrivals", "Confirm the model year and compare it with the previous version."],
+};
 const dirs={
  saudi:{name:'السعودية',desc:'تصفح كود نون السعودية NOV170 وأدلة الشراء وتقسيمات الجوالات والأجهزة والعطور.',lang:'ar-SA',dir:'rtl'},
  uae:{name:'UAE',desc:'Browse Noon UAE promo code NOV188 and shopping guides by category.',lang:'en-AE',dir:'ltr'}
@@ -70,14 +115,14 @@ const dirs={
 const isSA=m=>m==='saudi';
 const code=m=>market[m].code;
 const couponAction=m=>{
- const button='<button class="btn" type="button" data-code="'+code(m)+'" data-market="'+(isSA(m)?'SA':'AE')+'">'+(isSA(m)?'نسخ الكود':'Copy code')+'</button>';
+ const button='<button class="btn" type="button" aria-live="polite" data-code="'+code(m)+'" data-market="'+(isSA(m)?'SA':'AE')+'">'+(isSA(m)?'نسخ الكود':'Copy code')+'</button>';
  const official='<a class="btn alt" data-shop-click="'+code(m)+'" data-market="'+(isSA(m)?'SA':'AE')+'" href="'+market[m].official+'" rel="noopener sponsored" target="_blank">'+(isSA(m)?'فتح نون السعودية':'Open Noon UAE')+'</a>';
  const notice=isSA(m)?'الكود مدرج للسعودية من مالك الموقع. لا توجد هنا نسبة خصم أو شروط أهلية مؤكدة لكل منتج؛ راجع إجمالي السلة في نون.':
  'NOV188 is owner-listed for the UAE. The final checkout determines eligibility, savings and any restrictions.';
  return '<section class="box" id="coupon"><h2>'+(isSA(m)?'استخدم الكود على السلة':'Try the code on your basket')+'</h2><span class="code">'+code(m)+'</span> '+button+' '+official+'<p class="notice">'+notice+'</p></section>';
 };
 const staticAnalytics='<script id="ndn-static-ga4">(function(){if(navigator.doNotTrack==="1"||window.doNotTrack==="1")return;var t=document.createElement("script");t.async=true;t.src="https://www.googletagmanager.com/gtag/js?id=G-1551Z7DJ2C";document.head.appendChild(t);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-1551Z7DJ2C")})()</script>';
-const extraJS='<script>document.addEventListener("click",async e=>{let out=e.target.closest("a[data-shop-click]");if(out&&typeof gtag==="function"){gtag("event","store_outbound_click",{coupon_code:out.dataset.shopClick,market:out.dataset.market,source:"commercial_static"})}let b=e.target.closest("button[data-code]");if(!b)return;let v=b.dataset.code;try{await navigator.clipboard.writeText(v);let t=b.textContent;b.textContent="تم النسخ / Copied";setTimeout(()=>b.textContent=t,1300);if(typeof gtag==="function")gtag("event","coupon_copy_success",{coupon_code:v,market:b.dataset.market,placement:"commercial_static",source:"confirmed_clipboard_write"})}catch(e){prompt("Copy coupon",v)}})</script>';
+const extraJS='<script>document.addEventListener("click",async e=>{let out=e.target.closest("a[data-shop-click]");if(out&&typeof gtag==="function"){gtag("event","store_outbound_click",{coupon_code:out.dataset.shopClick,market:out.dataset.market,source:"commercial_static"})}let b=e.target.closest("button[data-code]");if(!b)return;let v=b.dataset.code;try{await navigator.clipboard.writeText(v);let t=b.dataset.label||b.textContent;b.dataset.label=t;clearTimeout(b.timer);b.textContent=b.dataset.market==="SA"?"تم النسخ ✓":"Copied ✓";b.timer=setTimeout(()=>b.textContent=t,1300);if(typeof gtag==="function")gtag("event","coupon_copy_success",{coupon_code:v,market:b.dataset.market,placement:"commercial_static",source:"confirmed_clipboard_write"})}catch(e){prompt(b.dataset.market==="SA"?"انسخ الكود يدويًا":"Copy coupon",v)}})</script>';
 const baseUrl=(m)=>'/'+m+'/noon-coupon-code';
 const guideUrl=t=>'/'+t.m+'/buying-guide/'+t.slug;
 const guideLinks=(m)=>seo.filter(t=>t.m===m).map(t=>'<li><a href="'+guideUrl(t)+'">'+E(t.key)+'</a></li>').join('');
@@ -99,8 +144,9 @@ function page(m,path,title,desc,body,{indexable=true,faq=[],kind='WebPage'}={}){
  // Their FAQ schema reuses that visible text; do not print the Q&A twice.
  const faqHtml=faq.length&&!body.includes('data-ndn-aeo="market-answer-first-v1"')?'<section class="box faq"><h2>'+(isSA(m)?'الأسئلة الشائعة':'Frequently asked questions')+'</h2>'+
   faq.map(([q,a])=>'<details><summary>'+E(q)+'</summary><p>'+E(a)+'</p></details>').join('')+'</section>':'';
+ const switchCategory=path.startsWith('/'+m+'/category/')?`<a href="/${isSA(m)?'uae':'saudi'}/category/${suffix.split('/')[1]}">${isSA(m)?'نفس القسم في الإمارات':'Same category in Saudi Arabia'}</a>`:'';
  const side='<aside><section class="box"><h2>'+(isSA(m)?'روابط مفيدة':'Useful links')+'</h2><div class="links">'+
-  '<a href="'+baseUrl(m)+'">'+(isSA(m)?'كود خصم نون السعودية '+code(m):'Noon UAE code '+code(m))+'</a>'+
+  switchCategory+'<a href="'+(isSA(m)?'/saudi-arabia/noon-coupon-code':baseUrl(m))+'">'+(isSA(m)?'كود خصم نون السعودية '+code(m):'Noon UAE code '+code(m))+'</a>'+
   '<a href="/'+m+'/categories">'+(isSA(m)?'أقسام السعودية':'UAE categories')+'</a>'+
   '<a href="/blog/'+m+'">'+(isSA(m)?'مدونة السعودية':'UAE blog')+'</a>'+
   '<a href="/'+m+'/shopping-guide">'+(isSA(m)?'دليل الشراء':'Shopping guide')+'</a>'+(paired?`<a lang="${isSA(m)?'en':'ar'}" href="${isSA(m)?aePath:saPath}">${isSA(m)?'United Arab Emirates':'السعودية'}</a>`:'')+'</div></section></aside>';
@@ -109,12 +155,12 @@ function page(m,path,title,desc,body,{indexable=true,faq=[],kind='WebPage'}={}){
   '<meta name="description" content="'+E(desc).slice(0,160)+'"><meta name="robots" content="'+(indexable?'index,follow,max-image-preview:large':'noindex,follow')+'">'+
   '<link rel="canonical" href="'+canonical+'">'+alternates+'<meta property="og:title" content="'+E(title)+'">'+
   '<meta property="og:url" content="'+canonical+'">'+schema+css+staticAnalytics+'</head><body>'+
-  '<header style="background:#fff;padding:12px 3vw"><a href="/" style="font-weight:900">كوبونات نون / Noon Deals Now</a></header>'+NAV+
-  '<section class="hero"><div class="w"><p><a href="/">الرئيسية</a> / <a href="/'+m+'">'+locale.name+'</a></p>'+
+  '<header style="background:#fff;padding:12px 3vw"><a href="/" style="font-weight:900">'+(isSA(m)?'كوبونات نون':'Noon Deals Now')+'</a></header>'+(isSA(m)?NAV.replace('<a href="/saudi/noon-coupon-code">','<a href="/search">بحث</a><a href="/saudi-arabia/noon-coupon-code">'):englishNav)+
+  '<section class="hero"><div class="w"><p><a href="/">'+(isSA(m)?'الرئيسية':'Home')+'</a> / <a href="/'+m+'">'+locale.name+'</a></p>'+
   '<h1>'+E(title)+'</h1><p class="muted">'+E(desc)+'</p></div></section>'+
   '<div class="w columns"><main>'+couponAction(m)+body+faqHtml+'</main>'+side+'</div>'+
-  '<footer><div class="w"><strong>Noon Deals Now</strong><p>Independent shopping guide. Final prices and conditions are determined by Noon checkout.</p>'+
-  '<a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></div></footer>'+extraJS+'</body></html>';
+  '<footer><div class="w"><strong>Noon Deals Now</strong><p>'+(isSA(m)?'دليل تسوّق مستقل. راجع السعر والشروط النهائية عند الدفع في نون.':'Independent shopping guide. Check final prices and conditions at Noon checkout.')+'</p>'+
+  '<a href="/about">'+(isSA(m)?'من نحن':'About')+'</a> · <a href="/privacy">'+(isSA(m)?'الخصوصية':'Privacy')+'</a> · <a href="/contact">'+(isSA(m)?'تواصل معنا':'Contact')+'</a></div></footer>'+extraJS+'</body></html>';
 }
 const save=async(path,html)=>{
  if(!/^\/[a-z0-9/-]+$/.test(path)||path.includes('//'))throw Error('UNSAFE_PUBLIC_PATH_'+path);
@@ -194,7 +240,8 @@ for(const m of ['saudi','uae']){
  const faq=couponHubQuestions[m];
  await save(baseUrl(m),page(m,baseUrl(m),title,desc,body,{faq}));generated++;
  const catPath='/'+m+'/categories',catTitle=isArabic?'أقسام نون السعودية | كوبون NOV170 ودليل المنتجات':'Noon UAE shopping categories | NOV188 and buyer guides';
- const cards=categories.map(c=>'<a class="linkcard" href="/'+m+'/category/'+c[0]+'"><strong>'+E(c[1])+'</strong><small>'+E(c[2])+'</small></a>').join('');
+ const marketCategories=isArabic?categories:categories.map(([slug])=>[slug,...uaeCategories[slug]]);
+ const cards=marketCategories.map(c=>'<a class="linkcard" href="/'+m+'/category/'+c[0]+'"><strong>'+E(c[1])+'</strong><small>'+E(c[2])+'</small></a>').join('');
  const section='<section class="box"><h2>'+(isArabic?'ابدأ بالبحث عن منتج':'Choose your shopping focus')+'</h2><ul>'+guideLinks(m)+'</ul></section>'+
   '<section><h2>'+(isArabic?'كل أقسام نون السعودية':'Noon UAE categories')+'</h2><div class="grid">'+cards+'</div></section>';
  await save(catPath,page(m,catPath,catTitle,dirs[m].desc,section));generated++;
@@ -207,7 +254,7 @@ for(const m of ['saudi','uae']){
    isArabic?'اتخذ القرار بناءً على الإجمالي النهائي وسياسة الإرجاع.':'Decide using the final payable total and returns.'
   ].map(s=>'<li>'+E(s)+'</li>').join('')+'</ol><h2>'+(isArabic?'أدلة كل فئة':'Category decision guides')+'</h2><ul>'+guideLinks(m)+'</ul></section>';
  await save(shopPath,page(m,shopPath,shopTitle,dirs[m].desc,shopBody));generated++;
- for(const c of categories){
+ for(const c of marketCategories){
   const p='/'+m+'/category/'+c[0];
   const highValueSaudiMobiles=m==='saudi'&&c[0]==='mobiles';
   const cTitle=highValueSaudiMobiles?'كود خصم نون للجوالات السعودية NOV170 | دليل الاختيار والضمان':
@@ -257,7 +304,7 @@ for(const m of ['saudi','uae']){
    ['كيف أقارن سعر جوال بسعة 256 و512 جيجابايت؟','ثبت نسخة الجهاز والحالة والبائع والضمان أولًا، ثم قارن السعر النهائي للسعتين حسب احتياجك للتخزين.']
   ]:[];
   const specialDesc='دليل جوالات نون السعودية: مقارنة الموديل والتخزين والنسخة الإقليمية والضمان والبائع والتكلفة النهائية، قبل تجربة NOV170.';
-  await save(p,page(m,p,cTitle,highValueSaudiMobiles?specialDesc:dirs[m].desc,
+  await save(p,page(m,p,cTitle,highValueSaudiMobiles?specialDesc:(isArabic?c[1]+" على نون السعودية. "+c[2]+"، وراجع إجمالي سلتك بعد تجربة NOV170.":c[1]+" on Noon UAE. "+c[2]+" Check your total after trying NOV188."),
    content,{indexable:highValueSaudiMobiles,faq}));generated++;
  }
 }
