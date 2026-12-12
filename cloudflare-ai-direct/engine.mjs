@@ -1,3 +1,4 @@
+import {buyerQuestions} from './buyer-questions.mjs';
 // Direct Cloudflare Cron → Gemini/Groq → encrypted/private R2 → native publish.
 // No GitHub URL, token, workflow, dispatch or browser-held generation loop.
 import {eleventhEditorialTopicWave} from '../automation/ai-v2/topic-refresh-n11.mjs';
@@ -25,6 +26,8 @@ const topicByMarket={SA:eleventhEditorialTopicWave.filter(x=>x.country==='SA'),
   AE:eleventhEditorialTopicWave.filter(x=>x.country==='AE')};
 // N12 gets its own cursor; the legacy N11 scoped cursor and slug identity
 // stay immutable, including all earlier Cloudflare checkpoint reservations.
+const newByMarket={SA:buyerQuestions.filter(x=>x.country==='SA'),
+ AE:buyerQuestions.filter(x=>x.country==='AE')};
 const freshByMarket={SA:twelfthEditorialTopicWave.filter(x=>x.country==='SA'),
   AE:twelfthEditorialTopicWave.filter(x=>x.country==='AE')};
 const couponGate=market=>couponStatus({code:PRIMARY_COUPON_BY_MARKET[market],country:market});
@@ -119,10 +122,24 @@ async function generate(env,market,{maxProviderAttempts=3,preferredProvider=null
   const start=previous?.space===DIRECT_TOPIC_SPACE_VERSION&&Number.isSafeInteger(oldNext)&&oldNext>=0
    ?oldNext%space:topics.length;
   let topic=null,position=null,slot=null,topicWave='N11';
+  // Scan new briefs once per market. Advance only past confirmed occupied
+  // slots or after an atomic reservation. Retain the N12 and N11 cursors.
+  const briefKey=ROOT+'cursor-n13/'+market+'.json';
+  const briefCursor=await jsonGet(env,briefKey,{next:0});
+  const briefStart=Number.isSafeInteger(briefCursor?.next)&&briefCursor.next>=0?briefCursor.next:0;
+  const briefs=newByMarket[market];
+  const end=Math.min(briefStart+8,briefs.length);
+  for(let i=briefStart;i<end;i++){
+   const candidate=briefs[i];
+   if(await env.CONTENT_FINAL.head('articles/'+candidate.slug+'.html'))continue;
+   if(await env.CONTENT_FINAL.head(ROOT+'checkpoint/'+candidate.slug+'.json'))continue;
+   topic=candidate;position=i;slot=i-briefStart;topicWave='N13';break;
+  }
+  if(!topic&&briefStart<end)await jsonPut(env,briefKey,{next:end,at:utc()});
   // Prefer N12 buyer questions, which have distinct product-specific angles
   // and new slugs. Existing N11 IDs remain in their original array/order.
   const freshTopics=freshByMarket[market];
-  if(freshTopics.length){
+  if(!topic&&freshTopics.length){
    const freshCursorKey=ROOT+'cursor-n12/'+market+'.json';
    const priorFresh=await jsonGet(env,freshCursorKey,{next:0,space:N12_TOPIC_CATALOG_VERSION});
    const oldFresh=Number(priorFresh?.next||0);
@@ -155,7 +172,7 @@ async function generate(env,market,{maxProviderAttempts=3,preferredProvider=null
   }
   if(!topic){
    await jsonPut(env,cursorKey,{space:DIRECT_TOPIC_SPACE_VERSION,next:(start+8)%space,at:utc()});
-   return logState(env,{phase:'WAITING_TOPICS',market,topicCatalog:'N12+N11',freshTopicCount:freshByMarket[market].length,legacyTopicSpace:space});
+   return logState(env,{phase:'WAITING_TOPICS',market,topicCatalog:'N12+N11',reviewedBriefs:end,briefCount:briefs.length,freshTopicCount:freshByMarket[market].length,legacyTopicSpace:space});
   }
   // Persist before provider POST. Ambiguous provider outcomes are never retried.
   if(topicWave==='N11')await jsonPut(env,cursorKey,{space:DIRECT_TOPIC_SPACE_VERSION,next:(position+1)%space,at:utc()});
@@ -163,6 +180,7 @@ async function generate(env,market,{maxProviderAttempts=3,preferredProvider=null
   const initial={state:'REQUEST_SENT',slug:topic.slug,market,createdAt:utc(),providerCalls:0};
   const reserved=await jsonPut(env,checkpointKey,initial,{onlyIf:{etagDoesNotMatch:'*'}});
   if(!reserved)return logState(env,{phase:'RESERVATION_COLLISION',market});
+  if(topicWave==='N13')await jsonPut(env,briefKey,{next:position+1,at:utc()});
   // An independently persisted cursor per provider ensures Groq is selected
   // for AE whenever configured; neither provider can starve behind the other.
   // Reserve all three candidate slots BEFORE making the first provider POST.
