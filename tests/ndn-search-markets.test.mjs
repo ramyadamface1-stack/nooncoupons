@@ -46,3 +46,22 @@ test('pagination preserves the query and lets visitors reach the last results',a
  assert.doesNotMatch(last,/rel="next"/);
  assert.match(last,/class="resultCard"/);
 });
+
+test('directories keep both markets available before browser filtering',async()=>{
+ const {brandDirectoryResponse}=await import('../brand-directory-schema.js');
+ for(const [kind,total] of [['brands',30],['categories',42],['coupons',10]]){
+  const request=new Request('https://noondealsnow.com/'+kind);
+  const response=kind==='brands'?brandDirectoryResponse(request):await base.fetch(request,{},{});
+  const html=await response.text();
+  assert.ok(html.includes('data-directory="'+kind+'"'),kind);
+  assert.ok(html.includes('data-reset')&&html.includes('role="status"'));
+  if(kind==='coupons')assert.equal((html.match(/<article class="coupon"/g)||[]).length,total);
+  else{
+   assert.equal((html.match(/data-dir-item="/g)||[]).length,total);
+   for(const region of ['saudi','uae']){
+    const prefix='href="/'+region+'/'+(kind==='brands'?'brand':'category')+'/';
+    assert.equal(html.split(prefix).length-1,total);
+   }
+  }
+ }
+});

@@ -90,6 +90,8 @@ on:
       - 'tests/sitemap-crawler-cpu-bounded.test.mjs'
       - 'index.js'
       - 'router.js'
+      - 'directory-filter.js'
+      - 'brand-directory-schema.js'
       - 'site.js'
       - 'commerce-taxonomy.js'
       - 'tests/coupon-hub-canonical-links.test.mjs'
