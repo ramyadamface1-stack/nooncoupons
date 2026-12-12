@@ -111,3 +111,39 @@ test('live pages are explicit 45-second-cacheable public routes; original blog s
  assert.equal(publicEdgeCacheEligible(new Request('https://noondealsnow.com/blog?page=2')),false);
  assert.equal(publicRouteKind('/api/admin'),null);
 });
+
+test('a missing country uses verified build rows without counting them as live',async()=>{
+ const {buildMarketSnapshot}=await import('../scripts/market-snapshot.mjs');
+ const a=rows[1],key='articles/'+a.slug+'.html';
+ const meta={p:'ai-v2-native',status:'published',c:'SA',cp:'NOV170',t:encodeURIComponent(a.title),
+  m:encodeURIComponent(a.metaDescription),q:'99',w:'1800',privateField:'excluded'};
+ const snap={cachedArticleSlugs:[a.slug],heads:{[key]:meta},
+  objects:{'_ops/ai-v2-publication-ledger-v1.json':{articles:[a]}}};
+ const snapshot=buildMarketSnapshot(snap,NOW);
+ assert.equal(snapshot.length,1);
+ const damaged={...snap,heads:{[key]:{...meta,m:'%D8%AF'.repeat(20)+'%D8%'}}};
+ assert.deepEqual(buildMarketSnapshot(damaged,NOW),[]);
+ assert.equal(buildMarketSnapshot(damaged,NOW,new Map([[a.slug,a.metaDescription]])).length,1);
+ assert.ok(!JSON.stringify(snapshot).includes('excluded'));
+ for(const bad of [{cp:'NOV188'},{status:'draft'},{q:94},{w:undefined},{c:'AE'}]){
+  assert.deepEqual(buildMarketSnapshot({...snap,heads:{[key]:{...meta,...bad}}},NOW),[]);
+ }
+ const url='https://noondealsnow.com/blog/latest/saudi';
+ const env=storage({...journal,articles:[rows[0]]});
+ const res=await liveBlogResponse(new Request(url),env,{now:NOW,snapshot});
+ assert.equal(res.status,200);
+ assert.equal(env.gets,1);
+ assert.equal(res.headers.get('x-live-blog-source'),'verified-r2-build-snapshot');
+ const html=await res.text();
+ assert.match(html,/من أرشيف المقالات المنشورة/);
+ assert.ok(html.includes(a.slug)&&!html.includes(rows[0].slug));
+ const data=await (await liveBlogResponse(new Request(url+'?format=json'),env,{now:NOW,snapshot})).json();
+ assert.equal(data.observedLastHour,null);
+ assert.equal(data.source,'verified-r2-build-snapshot');
+ const live=await liveBlogResponse(new Request(url),storage(journal),{now:NOW,snapshot});
+ assert.equal(live.headers.get('x-live-blog-source'),'approved-public-r2-journal');
+ for(const articles of [[],[rows[0],{...a,indexable:false}]]){
+  const blocked=await liveBlogResponse(new Request(url),storage({...journal,articles}),{now:NOW,snapshot});
+  assert.equal(blocked.status,503);
+ }
+});

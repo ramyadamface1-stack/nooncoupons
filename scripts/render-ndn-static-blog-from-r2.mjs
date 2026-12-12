@@ -1,6 +1,7 @@
 // Reuse the actual dynamic blog renderer with local read-only R2 snapshots.
 // Unlike the old fallback, these cards come from *real* published ledger rows.
 import app from '../auto-platform.js';
+import {buildMarketSnapshot} from './market-snapshot.mjs';
 import {renderApprovedNativeAiV2Fast} from '../r2-emergency-readonly.js';
 import {readFile,writeFile,stat,mkdir} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
@@ -11,7 +12,7 @@ if(snap.version!==1||!snap.objects?.['_ops/ai-v2-publication-ledger-v1.json']?.a
   throw Error('NDN_BLOG_SOURCE_NOT_VERIFIED');
 // Turn the approved R2 article fragments into the public HTML produced
 // by the original live renderer. Never expose an unwrapped fragment.
-const built=[];
+const built=[],snippets=new Map();
 await mkdir(resolve(root,'articles'),{recursive:true});
 for(const slug of snap.cachedArticleSlugs){
   const key='articles/'+slug+'.html',meta=snap.heads[key]||{};
@@ -30,12 +31,20 @@ for(const slug of snap.cachedArticleSlugs){
   const stamped=html.replace('</head>','<meta name="ndn-static-native-article" content="approved-r2-original-v1"></head>');
   await writeFile(resolve(root,'articles',slug+'.html'),stamped,'utf8');
   built.push(slug);
+  const description=html.match(/<meta name="description" content="([^"]+)"/i)?.[1];
+  if(description)snippets.set(slug,description.replaceAll('&quot;','"').replaceAll('&#39;',"'")
+    .replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
 }
 const cached=new Set(built);
 snap.cachedArticleSlugs=built;
 await writeFile('.ndn-blog-staging/public-snapshot.json',JSON.stringify(snap),'utf8');
 if(built.length<24)throw Error('NDN_APPROVED_STATIC_ARTICLE_RENDERER_TOO_FEW_'+built.length);
 console.log('NDN_APPROVED_PUBLIC_ARTICLE_RENDERER_OUTPUT='+built.length);
+// Bundle only public article fields. Keep the runtime at one journal read.
+const marketSnapshot=buildMarketSnapshot(snap,Date.now(),snippets);
+await writeFile(new URL('../blog-market-snapshot.js',import.meta.url),
+ 'export default '+JSON.stringify(marketSnapshot)+';\n','utf8');
+console.log('NDN_VERIFIED_MARKET_SNAPSHOT_ROWS='+marketSnapshot.length);
 const r2={
  async get(key){const data=snap.objects[key];return data==null?null:{etag:'readonly-build-snapshot',json:async()=>data};},
  async head(key){const metadata=snap.heads?.[key];return metadata?{customMetadata:metadata}:null}
