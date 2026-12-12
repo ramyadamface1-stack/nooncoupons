@@ -4,8 +4,8 @@ import router from '../site.js';
 import base from '../index.js';
 import {HOMEPAGE_COUPONS_BY_MARKET as markets} from '../approved-coupons.js';
 
-async function search(q){
- const response=await router.fetch(new Request('https://noondealsnow.com/search?q='+encodeURIComponent(q)),{},{});
+async function search(q,page=1){
+ const response=await router.fetch(new Request('https://noondealsnow.com/search?q='+encodeURIComponent(q)+"&page="+page),{},{});
  assert.match(response.headers.get('x-robots-tag'),/noindex/);
  assert.match(response.headers.get('cache-control'),/no-store/);
  const html=await response.text();
@@ -28,4 +28,21 @@ test('Arabic digits, categories and empty input',async()=>{
  assert.match(await search('laptops uae'),/href="\/uae\/category\/laptops"/);
  assert.doesNotMatch(await search(''),/لا توجد نتيجة/);
  assert.match(await search('one & two'),/one &amp; two/);
+});
+
+test('country names, phone synonyms, brands and copy controls',async()=>{
+ for(const q of ['الجوالات','الهواتف','موبايل']){
+  for(const market of ['saudi','uae'])assert.ok((await search(q)).includes('/'+market+'/category/mobiles'));
+ }
+ assert.match(await search('آيفون الإمارات'),/href="\/uae\/brand\/apple"/);
+ assert.doesNotMatch(await search('آيفون الإمارات'),/href="\/saudi\/brand\/apple"/);
+ assert.match(await search('noon uae promo code'),/data-copy="NOV188" data-market="AE"/);
+ assert.match(await search('كود خصم نون السعودية'),/data-copy="NOV170" data-market="SA"/);
+});
+test('pagination preserves the query and lets visitors reach the last results',async()=>{
+ const first=await search('السعودية'),last=await search('السعودية',99);
+ assert.ok(first.includes(encodeURIComponent('السعودية')+'&amp;page=2'));
+ assert.match(last,/rel="prev"/);
+ assert.doesNotMatch(last,/rel="next"/);
+ assert.match(last,/class="resultCard"/);
 });
